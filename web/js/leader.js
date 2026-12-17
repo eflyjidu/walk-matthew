@@ -143,7 +143,7 @@ function final(C, game) {
     el("p", { class: "center big2" }, game.groups.length > 1 ? (top > 0 ? `最高分：${best.map(g => g.name).join("、")}（${top} 分）` : "大家一起再接再厲！") : `答對 ${top} / ${game.qs.length} 題`),
     el("ol", { class: "totals" }, ...sorted.map(g => el("li", { class: g.score === top && top > 0 ? "top" : "" }, el("b", {}, g.name), `　${g.score} 分`))),
     el("p", { class: "center small" }, `帶領者・${game.label}・共 ${game.qs.length} 題`),
-    el("div", { class: "row" },
+    el("div", { class: "actrow" },
       el("button", { class: "btn", type: "button", on: { click: () => start(C) } }, "再來一場"),
       el("button", { class: "btn primary", type: "button", on: { click: () => leaderSetup(C) } }, "回設定")));
   document.documentElement.classList.add("leader");

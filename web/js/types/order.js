@@ -6,7 +6,7 @@ export default {
     if (item.type === "2") return choice(box, item, done);
     const cards = shuffle(item.seq.map(s => s.t));
     const picked = [];
-    const ok = el("button", { class: "btn primary", type: "button", disabled: true, on: { click: submit } }, "確定");
+    const ok = el("button", { class: "btn primary okbtn", type: "button", disabled: true, on: { click: submit } }, "確定");
     const btns = cards.map(name => el("button", { class: "btn", type: "button", on: { click: () => { play("tap"); tap(name); } } }, name));
     function draw() {
       btns.forEach((b, i) => {

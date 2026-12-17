@@ -243,7 +243,7 @@ function result(round) {
     r.added ? el("p", { class: "center small" }, `答錯的 ${r.added} 題已放進錯題本。`) : null,
     nextOpen ? el("p", { class: "center" }, `第 ${s.n + 1} 階段「${INDEX.stages[s.n].name}」已開放。`) : null,
     el("p", { class: "center small" }, `這一關最好成績：`, stars(r.best)),
-    el("div", { class: "row" },
+    el("div", { class: "actrow" },
       el("button", { class: "btn", type: "button", on: { click: () => levelPage(lv.id.slice(1)) } }, "再玩一次"),
       link(nextOpen ? `#/s/${s.n + 1}` : `#/s/${s.n}`, "btn primary", nextOpen ? "前往下一階段" : "回關卡列表")));
 }
@@ -296,7 +296,7 @@ function freeResult(round) {
     r.gained ? el("p", { class: "center" }, "全靠自己答對，通關 +1 次") : null,
     r.added ? el("p", { class: "center small" }, `答錯的 ${r.added} 題已放進錯題本。`) : null,
     r.removed ? el("p", { class: "center small" }, `答對的 ${r.removed} 題已從錯題本移出。`) : null,
-    el("div", { class: "row" },
+    el("div", { class: "actrow" },
       el("button", { class: "btn", type: "button", on: { click: () => startFree(lastFree) } }, "再來一局"),
       link("#/free", "btn primary", "回自由行")));
 }

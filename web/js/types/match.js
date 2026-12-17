@@ -7,7 +7,7 @@ export default {
     const link = {}; let cur = null;
     const lb = L.map(x => el("button", { class: "btn", type: "button", on: { click: () => { play("tap"); cur = x.i; draw(); } } }, txt(x.o)));
     const rb = R.map(x => el("button", { class: "btn", type: "button", on: { click: () => { play("tap"); setR(x.i); } } }, txt(x.o, false)));
-    const ok = el("button", { class: "btn primary", type: "button", disabled: true, on: { click: submit } }, "確定");
+    const ok = el("button", { class: "btn primary okbtn", type: "button", disabled: true, on: { click: submit } }, "確定");
     function setR(ri) {
       if (cur === null) return;
       for (const k in link) if (link[k] === ri) delete link[k];
