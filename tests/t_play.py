@@ -1,6 +1,7 @@
 """畫面測試（Playwright）：python3 -I tests/t_play.py [--quick]
 本機伺服器提供 web/。第 2 期：七階段依序解鎖、108 關各玩一局（375 寬）、自由行（一關／階段／全書／錯題本，5／8／10 題）、
-錯題本頁、通關、存檔損壞重設、設定（先列經文、動畫）、各階段主色。"""
+錯題本頁、通關、存檔損壞重設、設定（先列經文、動畫）、各階段主色。
+第 4 期：書籤卡（首次 ★★★、PNG、下載、108 張都畫得出）、徽章與稱號、收藏頁補登、證書（名字、列印）、讀經足跡、獎勵存檔損壞。"""
 import re, http.server, json, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -104,6 +105,59 @@ with sync_playwright() as p:
             n, ids = run_round(page, True, f"{w}px {lv['id']}")
             if n != 5 or len(set(ids)) != 5: fails.append(f"{w}px {lv['id']} 題數 {n}")
             if "過關" not in page.locator("main").inner_text(): fails.append(f"{w}px {lv['id']} 沒有過關")
+        # ===== 第 4 期獎勵 =====
+        today = page.evaluate("(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()")
+        # 書籤卡：第一次就滿分 → 得到書籤卡、記讀經足跡
+        page.evaluate("['progress','rewards','footprint'].forEach(k=>localStorage.removeItem('wm-'+k))")
+        go(page, "#/p/01-01"); page.get_by_text("讀好了，開始答題").click(); run_round(page, True, f"{w}px 書籤卡")
+        if "得到一張金句書籤卡" not in page.locator("main").inner_text(): fails.append(f"{w}px 首次 ★★★ 沒有書籤卡提示")
+        if "p01-01" not in ls(page, "rewards")["cards"]: fails.append(f"{w}px 書籤卡未存檔")
+        if today not in ls(page, "footprint")["days"]: fails.append(f"{w}px 讀經足跡未記今天")
+        go(page, "#/p/01-01"); page.get_by_text("讀好了，開始答題").click(); run_round(page, True, f"{w}px 第二次")
+        if "得到一張金句書籤卡" in page.locator("main").inner_text(): fails.append(f"{w}px 第二次又給書籤卡")
+        go(page, "#/card/01-01"); page.wait_for_selector(".bmimg", timeout=15000)
+        dim = page.evaluate("(()=>{const i=document.querySelector('.bmimg');return [i.naturalWidth,i.naturalHeight,i.src.slice(0,22)]})()")
+        if dim != [720, 1280, "data:image/png;base64,"]: fails.append(f"{w}px 書籤卡 PNG 不對：{dim}")
+        if not page.locator("a[download]").count(): fails.append(f"{w}px 書籤卡沒有下載按鈕")
+        go(page, "#/card/01-02"); page.wait_for_selector(".coll")   # 未取得的卡不能直接看
+        # 徽章與稱號：第 1 階段最後一關過關 → 徽章
+        lv1 = {l["id"]: {"best": 1, "plays": 1} for l in STG[0]["levels"][:-1]}
+        page.evaluate("p => { localStorage.setItem('wm-progress', JSON.stringify({v:1, levels:p})); localStorage.removeItem('wm-rewards'); }", lv1)
+        go(page, "#/p/01-10"); page.get_by_text("讀好了，開始答題").click(); run_round(page, True, f"{w}px 徽章")
+        if "得到徽章和稱號「啟程者」" not in page.locator("main").inner_text(): fails.append(f"{w}px 階段完成沒有徽章提示")
+        if "1" not in ls(page, "rewards")["badges"]: fails.append(f"{w}px 徽章未存檔")
+        # 收藏頁：補登（舊存檔已有 ★★★、已完成階段）、計數
+        allp = {l["id"]: {"best": 3, "plays": 1} for s in STG for l in s["levels"]}
+        page.evaluate("p => { localStorage.setItem('wm-progress', JSON.stringify({v:1, levels:p})); localStorage.removeItem('wm-rewards'); }", allp)
+        go(page, "#/collection"); page.wait_for_selector(".coll")
+        txt = page.locator("main").inner_text()
+        if "108／108" not in txt or "7／7" not in txt or page.locator(".bm.got").count() != 108: fails.append(f"{w}px 收藏頁補登或計數不對")
+        if page.locator(".foot-cal .on").count() < 1: fails.append(f"{w}px 讀經足跡沒有畫出今天")
+        # 證書：名字、日期存檔；列印版面
+        go(page, "#/cert"); page.wait_for_selector(".cert"); page.fill("#certName", "測試名字")
+        if ls(page, "rewards")["cert"]["name"] != "測試名字" or not ls(page, "rewards")["cert"]["done"]: fails.append(f"{w}px 證書名字未存檔")
+        if "同行到底" not in page.locator(".cert").inner_text(): fails.append(f"{w}px 證書沒有稱號")
+        page.emulate_media(media="print")
+        if page.locator(".bar").is_visible() or page.locator(".noprint").is_visible(): fails.append(f"{w}px 列印版面沒有隱藏頁首或按鈕")
+        page.emulate_media(media="screen")
+        # 未完成時證書頁不能打開
+        page.evaluate("localStorage.removeItem('wm-progress'); localStorage.removeItem('wm-rewards')")
+        go(page, "#/cert"); page.wait_for_selector(".coll")
+        if page.locator(".cert").count(): fails.append(f"{w}px 未完成卻能打開證書")
+        # 存檔損壞：只重設該筆
+        page.evaluate("p => { localStorage.setItem('wm-progress', JSON.stringify({v:1, levels:p})); localStorage.setItem('wm-rewards','{壞'); localStorage.setItem('wm-footprint','[1,'); }", allp)
+        go(page, "#/collection"); page.wait_for_selector(".coll")
+        if len(ls(page, "progress")["levels"]) != 108 or len(ls(page, "rewards")["cards"]) != 108 or ls(page, "footprint")["days"] != []:
+            fails.append(f"{w}px 獎勵存檔損壞處理不對")
+        # 108 張書籤卡都畫得出來（375 寬）
+        if w == 375:
+            bad = page.evaluate("""async () => { const R = await import('./js/rewards.js'); const I = await (await fetch('data/index.json')).json(); const bad = [];
+              for (const s of I.stages) { const S = await (await fetch(`data/stage${s.n}.json`)).json();
+                for (const l of S.levels) { try { if (!l.maxim) throw 0; const c = await R.drawCard(l, s); if (c.width !== 720) throw 0; } catch (e) { bad.push(l.id); } } }
+              return bad; }""")
+            if bad: fails.append("書籤卡畫不出來：" + "、".join(bad))
+            go(page, "#/card/06-25"); page.wait_for_selector(".bmimg", timeout=15000); page.screenshot(path="/tmp/shot_card_long.png", full_page=True)
+        page.evaluate("localStorage.removeItem('wm-progress')"); unlock_all(page)
         # 答錯：全錯 → 不過關、記入錯題本
         page.evaluate("localStorage.removeItem('wm-wrong')")
         go(page, "#/p/01-03"); page.get_by_text("讀好了，開始答題").click()
@@ -185,5 +239,5 @@ with sync_playwright() as p:
         ctx.close()
     b.close()
 print("\n".join(fails + errors) or ("全部通過：375／768／1280；解鎖、" + ("108 關各一局" if not QUICK else "7 關補題各一局")
-      + "、自由行四種範圍與 5／8／10 題、錯題本頁與練習、通關、存檔損壞重設、設定兩個開關、階段主色、帶領者模式（3 組輪流、通關、計時）"))
+      + "、自由行四種範圍與 5／8／10 題、錯題本頁與練習、通關、存檔損壞重設、設定兩個開關、階段主色、帶領者模式（3 組輪流、通關、計時）、獎勵（書籤卡、徽章、證書、足跡、收藏）"))
 sys.exit(1 if fails or errors else 0)

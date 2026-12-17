@@ -377,3 +377,80 @@ def d002_scan(paths, bible_text, n=8):
                     hits.append((p, s[i:i + n]))
                     break
     return hits
+
+
+# ---------- 金句指標（第 4 期書籤卡；BB） ----------
+# 指標 [章, 節, 起, 迄]：該節（略去括號譯註）依標點切成的第「起」～「迄」句（從 0 起算，迄含；引號不算切點）。
+# 取出時保留句間標點；結尾若是逗號類標點就去掉，句號、驚嘆號、問號保留。
+# 引號：切出來沒有配對的「」『』去掉；整句外層若剛好是一對「」也去掉（網頁外面會再加「」）；
+#       （原文是『』時同理）；剩下成對的內層「」改成『』（引號裡再有引號的排法），經文字句一字不改。
+MAXIM_SEG = r"[^，；。：！？]+[，；。：！？]?[」』]*"
+MAXIM_MAX = 48  # 書籤卡版面上限（字，含標點）
+# 兒童適合度（D-048、D-054②③、D-058②）：這些節不作金句；出題範圍外的節（D-033、D-049、D-054①④、D-058①③、T5）也不可
+MAXIM_AVOID = [(14, 8, 14, 11), (21, 35, 21, 39), (21, 44, 21, 44), (22, 6, 22, 7), (22, 13, 22, 13),
+               (23, 34, 23, 35), (24, 51, 24, 51), (25, 30, 25, 30), (25, 41, 25, 41), (25, 46, 25, 46),
+               (26, 51, 26, 51), (26, 67, 26, 68), (27, 26, 27, 26), (27, 29, 27, 30), (27, 34, 27, 35),
+               (27, 48, 27, 48), (27, 52, 27, 53)]
+MAXIM_WORDS = ["娼妓"]
+
+
+def maxim_segs(t):
+    return re.findall(MAXIM_SEG, clean(t))
+
+
+def _balance_quotes(s):
+    """去掉沒有配對的引號（「」與『』各自配對）。"""
+    keep = [True] * len(s)
+    for o, c in ("「」", "『』"):
+        st = []
+        for i, ch in enumerate(s):
+            if ch == o:
+                st.append(i)
+            elif ch == c:
+                if st:
+                    st.pop()
+                else:
+                    keep[i] = False
+        for i in st:
+            keep[i] = False
+    return "".join(ch for ch, k in zip(s, keep) if k)
+
+
+def maxim_text(V, m):
+    c, v, a, b = m
+    sg = maxim_segs(V[(c, v)])
+    s = _balance_quotes("".join(sg[a:b + 1]).rstrip("，；："))
+    for o, c in ("「」", "『』"):
+        if s.startswith(o) and s.endswith(c) and _balance_quotes(s[1:-1]) == s[1:-1]:
+            s = s[1:-1]
+    return s.replace("「", "『").replace("」", "』")
+
+
+def check_maxim_ptr(V, D, m):
+    """回傳 (錯誤清單, 金句文字)。D 為題目檔（含 passage、exam_range(s)）。"""
+    errs = []
+    P = D["passage"]
+    ers = D.get("exam_ranges") or [D.get("exam_range", P["range"])]
+    if not (isinstance(m, list) and len(m) == 4 and all(isinstance(x, int) for x in m)):
+        return [f'{P["id"]}: 金句指標格式應為 [章,節,起,迄]'], ""
+    c, v, a, b = m
+    if (c, v) not in V:
+        return [f'{P["id"]}: 金句 {c}:{v} 不存在'], ""
+    sg = maxim_segs(V[(c, v)])
+    if not (0 <= a <= b < len(sg)):
+        return [f'{P["id"]}: 金句句序 {a}～{b} 超出（該節 {len(sg)} 句）'], ""
+    t = maxim_text(V, m)
+    nq = lambda x: re.sub(r"[「」『』]", "", x)
+    if nq(t) not in nq(clean(V[(c, v)])):
+        errs.append(f'{P["id"]}: 金句取出結果與原文不連續')
+    if not any(inrange(e, c, v) for e in ers):
+        errs.append(f'{P["id"]}: 金句 {c}:{v} 不在出題範圍')
+    if any(inrange(r, c, v) for r in MAXIM_AVOID):
+        errs.append(f'{P["id"]}: 金句 {c}:{v} 屬兒童適合度不採用的節')
+    if any(w in t for w in MAXIM_WORDS):
+        errs.append(f'{P["id"]}: 金句含不用的詞')
+    if len(t) > MAXIM_MAX:
+        errs.append(f'{P["id"]}: 金句 {len(t)} 字，超過 {MAXIM_MAX}')
+    if len(t) < 6:
+        errs.append(f'{P["id"]}: 金句太短')
+    return errs, t

@@ -1,6 +1,6 @@
 """與主同行・馬太福音　建置題庫資料：content/ ＋ src/ChiUn.json → web/data/*.json
 
-用法（在 repo 根目錄）：python3 -I tools/build_data.py [--quiet]
+用法（在 repo 根目錄）：python3 -I tools/build_data.py [--quiet] [--leaks] [--maxims]
 步驟：核對原文檔 blob → 讀 content/stages.json、stories/、items/ → 依指標取經文 → 用 tools/checks.py 逐題核對
      → 全書核對（關數、題數、題號唯一、故事表首尾連續、每關抽得出 5 題）→ 寫出 web/data/
 任何一題不過就整個中止，不寫出任何檔案。本檔不含經文。
@@ -27,7 +27,7 @@ def main(quiet=False):
     allt = "".join(V[k] for k in sorted(V))
     stages = jload(os.path.join(CONTENT, "stages.json"))
     passages = {p["id"]: p for p in jload(os.path.join(CONTENT, "passages.json"))}
-    errs, leaks, data, seen, short = [], [], {}, {}, []
+    errs, leaks, data, seen, short, maxims = [], [], {}, {}, [], {}
 
     # 故事表：每階段首尾連續、無缺漏重疊；全書名稱不重複
     allnames = {}
@@ -67,9 +67,21 @@ def main(quiet=False):
                    items=items)
         if ers != [P["range"]]:
             lvl["exam"] = checks.fmt_ranges(ers)
-        for k in ("blurb", "image", "crop", "maxim"):
+        for k in ("blurb", "image", "crop"):
             if extra.get(k) is not None:
                 lvl[k] = extra[k]
+        # 金句（第 4 期書籤卡）：指標 [章,節,起,迄] → 程式取出經文並核對（checks.check_maxim_ptr）
+        if extra.get("maxim") is None:
+            errs.append(f'{P["id"]}: 缺金句指標')
+        else:
+            me, mt = checks.check_maxim_ptr(V, D, extra["maxim"])
+            errs += me
+            if mt:
+                if mt in maxims:
+                    errs.append(f'{P["id"]}: 金句與 {maxims[mt]} 相同')
+                maxims[mt] = P["id"]
+                c_, v_ = extra["maxim"][:2]
+                lvl["maxim"] = {"t": mt, "r": f"{c_}:{v_}"}
         data.setdefault(n, []).append(lvl)
 
     for n, (nl, ni) in EXPECT.items():
@@ -85,6 +97,9 @@ def main(quiet=False):
         print(f"洩漏提醒（人工判斷，不中止）共 {len(leaks)} 則；用 --leaks 列出")
     if short:
         print(f"抽題提醒（待決，不中止）：{len(short)} 關依互斥組抽不滿 5 題：" + "、".join(short))
+    if "--maxims" in sys.argv:
+        for mt, pid in maxims.items():
+            print(pid, mt)
     if "--leaks" in sys.argv:
         print("\n".join(leaks))
     if errs:

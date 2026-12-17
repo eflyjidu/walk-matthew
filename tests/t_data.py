@@ -36,4 +36,10 @@ names = {i["name"] for i in imgs}
 need = {s["cover"] for s in idx["stages"]} | {l["id"] for s in idx["stages"] for l in s["levels"]}
 miss = [n for n in sorted(need) if n not in names or not all(os.path.exists(os.path.join(ROOT, "web", "img", d, n + ".webp")) for d in ("full", "thumb"))]
 ok(len(imgs) == 115 and not miss, f"圖片 115 張（大圖＋縮圖）齊全" + (f"（缺 {miss[:5]}）" if miss else ""))
+# 金句（第 4 期）：108 關都有，且與原文檔依指標重新取出的結果相同
+_V = checks.load_bible(src)
+_P = {p["id"]: p["maxim"] for p in json.load(open(os.path.join(ROOT, "content", "passages.json"), encoding="utf-8"))}
+_L = [l for n in range(1, 8) for l in json.load(open(os.path.join(ROOT, "web", "data", f"stage{n}.json"), encoding="utf-8"))["levels"]]
+_bad = [l["id"] for l in _L if not l.get("maxim") or l["maxim"]["t"] != checks.maxim_text(_V, _P[l["id"]]) or l["maxim"]["r"] != f'{_P[l["id"]][0]}:{_P[l["id"]][1]}']
+ok(len(_L) == 108 and not _bad, "金句 108 句與原文檔取出結果相同" + (f"（不符 {_bad[:5]}）" if _bad else ""))
 sys.exit(1 if fails else 0)
