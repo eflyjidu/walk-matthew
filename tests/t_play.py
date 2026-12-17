@@ -63,7 +63,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((375, 740), (768, 1024), (1280, 900)):
         full = w == 375 and not QUICK
-        ctx = b.new_context(viewport={"width": w, "height": h})
+        ctx = b.new_context(viewport={"width": w, "height": h}, service_workers="block")
         ctx.route(re.compile(r"https://fonts\.g"), lambda r: r.abort())   # 測試不抓網路字型
         page = ctx.new_page(); page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(BASE); page.get_by_text("開始闖關").click(); page.wait_for_selector(".stage")
@@ -203,7 +203,8 @@ with sync_playwright() as p:
         if ls(page, "pass")["n"] != before - 1: fails.append(f"{w}px 通關未扣")
         # 存檔損壞重設
         page.evaluate("localStorage.setItem('wm-progress','{壞掉')"); page.goto(BASE + "#/s/1"); page.reload()
-        if not page.locator(".levels").count(): fails.append(f"{w}px 存檔損壞後畫面壞掉")
+        try: page.wait_for_selector(".levels", timeout=8000)
+        except Exception: fails.append(f"{w}px 存檔損壞後畫面壞掉")
         # 設定：先列經文開關
         page.goto(BASE + "#/settings"); page.locator("#showVerses").uncheck()
         page.goto(BASE + "#/s/1"); page.locator(".levels a").nth(1).click(); page.wait_for_selector(".q")

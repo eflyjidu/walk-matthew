@@ -1,6 +1,6 @@
 # 與主同行・馬太福音
 
-跟著馬太福音的故事一關一關讀、一關一關答的小遊戲（靜態網頁，之後加上 PWA 離線）。目前為**試玩開發中（第 2～5 期：七階段、自由行、錯題本、水彩紙本畫面與插圖、獎勵與收藏、帶領者模式）**，尚未部署。
+跟著馬太福音的故事一關一關讀、一關一關答的小遊戲（靜態網頁，之後加上 PWA 離線）。目前為**試玩開發中（第 1～6 期：七階段、自由行、錯題本、水彩紙本畫面與插圖、獎勵與收藏、帶領者模式、PWA 離線、關於頁、匿名統計）**，尚未部署。預定網址 https://eflyjidu.github.io/walk-matthew/
 
 ## 資料夾
 - `src/ChiUn.json`：和合本原文檔（scrollmapper/bible_databases 59b18c5；git blob `42614e21b17ab66eddfafc229ec3eb93751cf05d`）
@@ -10,18 +10,27 @@
 - `tools/print_verses.py`：印出各關出題範圍經文、分句編號（挑金句指標用）；`tools/maxim_review.py`：產生金句審閱表
 - `content/reviews/`：金句兩輪獨立 AI 審核的指令與結果
 - `tools/legacy/`：第 6、7 階段的起草程式（產生 content/items）與舊工具
-- `web/`：網站（`index.html`、`css/`、`js/`，每種題型一個模組在 `js/types/`；獎勵與收藏在 `js/rewards.js`）
-- `tests/`：`t_data.py`（資料、D-002 經文檢查）、`t_play.py`（Playwright 畫面測試）
+- `web/`：網站（`index.html`、`css/`、`js/`，每種題型一個模組在 `js/types/`；獎勵與收藏在 `js/rewards.js`；網站設定與匿名統計在 `js/site.js`；離線與安裝在 `js/pwa.js`）
+- `tools/build_web.py`：算網頁檔案雜湊，產生 `web/sw.js`（Service Worker；範本 `tools/sw.template.js`）與 `web/js/version.js`；`tools/make_icons.py`：App 圖示
+- `tests/`：`t_data.py`（資料、D-002 經文檢查）、`t_site.py`（網站分開、統計設定、manifest、sw 是否最新）、`t_stats.py`（匿名統計與關於頁）、`t_offline.py`（離線、快取與存檔隔離）、`t_play.py`（Playwright 畫面測試）
 
 ## 建置與測試
 ```
 python3 -I tools/build_data.py
+python3 -I tools/build_web.py
 python3 -I tests/t_data.py
+python3 -I tests/t_site.py      # 部署前加 --deploy
+python3 -I tests/t_stats.py
+python3 -I tests/t_offline.py
 python3 -I tests/t_play.py
 ```
 
 ## 經文規則
 經文一律由程式從原文檔取出；網頁程式碼不得含經文（`tests/t_data.py` 自動檢查）。
 
+## 意見回饋與使用統計
+- 意見回饋：關於頁連結 Google 表單（準備中）
+- 使用統計：GoatCounter 匿名統計，只在正式網址載入；事件前綴 `wm/`（play、finish、reward 等），不記個人身分、分數或作答內容；進度與設定只存在玩家瀏覽器（`wm-` 開頭）
+
 ## 授權
-完整授權說明將在上線前加入 LICENSE（程式 MIT；經文和合本為公版；題目與說明另述）。
+完整授權說明將在上線前加入 LICENSE（程式 MIT；經文和合本為公版；題目與說明 CC BY 4.0；插圖為 AI 示意圖；字型 SIL OFL 1.1）。

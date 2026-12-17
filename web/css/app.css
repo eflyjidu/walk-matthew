@@ -294,3 +294,13 @@ a.btn:not(.ghost), a.stage, .levels a { text-decoration: none; }
 .setting.vol .opt-radio { min-width: 3.6rem; text-align: center; padding: .4rem .8rem; }
 .setting.vol .opt-radio input { position: absolute; opacity: 0; pointer-events: none; }
 .setting.vol .btn { white-space: nowrap; }
+
+/* 第 6 期：關於頁、離線使用（畫面設計規範 v0.1 第 5 節：淡紙片區塊） */
+.about h2 { margin-top: 0; font-size: 1.1rem; }
+.about p { margin: .4rem 0; }
+.about ul { margin: .4rem 0; padding-left: 1.3rem; }
+.about li { margin: .25rem 0; }
+.offline > span { display: block; width: 100%; }
+.offline p { margin: .3rem 0; }
+.foot a { color: inherit; }
+@media print { .foot { display: none; } }

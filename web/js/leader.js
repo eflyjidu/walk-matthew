@@ -3,6 +3,7 @@
 // 不影響玩家自己的關卡星、通關次數與錯題本。本檔不含經文。
 import * as G from "./game.js";
 import { play } from "./sound.js";
+import { track } from "./site.js";
 
 let timer = null;
 export function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
@@ -53,6 +54,7 @@ async function start(C) {
     else { pool = X.levels.flatMap(l => G.tag(l, S.stage)); label = `第 ${S.stage} 階段・${X.name}`; }
   }
   const round = G.newFreeRound(pool, { scope: S.scope, n: S.n, label, stage: st });
+  track("play/leader");
   const game = { opt: { ...S }, label, stage: st, qs: round.qs, i: 0,
     groups: Array.from({ length: S.groups }, (_, k) => ({ name: `第 ${k + 1} 組`, score: 0, pass: S.pass ? 1 : 0 })) };
   question(C, game);
@@ -129,6 +131,7 @@ function reveal(C, game, ans) {
 
 function final(C, game) {
   play("final");
+  track("finish/leader");
   const { el, view } = C;
   const top = Math.max(...game.groups.map(g => g.score));
   const sorted = game.groups.slice().sort((a, b) => b.score - a.score);

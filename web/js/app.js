@@ -1,4 +1,4 @@
-// 與主同行・馬太福音　路由與畫面（首頁、闖關地圖、階段、關卡、結算、自由行、錯題本、設定；帶領者模式在 leader.js；收藏與獎勵在 rewards.js）
+// 與主同行・馬太福音　路由與畫面（首頁、闖關地圖、階段、關卡、結算、自由行、錯題本、設定、關於；帶領者模式在 leader.js；收藏與獎勵在 rewards.js）
 // 本檔不含經文；經文只在 data/*.json（建置程式由原文檔取出，D-002）。
 import { el, txt, scripture } from "./types/_common.js";
 import { levelInfo, passCount, load, save, wrongIds, removeWrong } from "./store.js";
@@ -16,6 +16,9 @@ import match from "./types/match.js";
 import { leaderSetup, stopTimer } from "./leader.js";
 import * as R from "./rewards.js";
 import * as Snd from "./sound.js";
+import { track, FEEDBACK_URL, REPO_URL } from "./site.js";
+import * as PWA from "./pwa.js";
+import { VERSION } from "./version.js";
 
 const TYPES = { story_pick, order, cloze, maxim, number, who_said, who_to, said_what, word, match };
 const TYPE_NAME = { "1": "故事四選一", "2": "哪個先記載", "3": "挖空選詞", "4": "排順序", "5": "金句接龍", "6": "數字題",
@@ -66,7 +69,8 @@ function home() {
     link("#/free", "btn", el("b", {}, "自由行"), el("br"), el("span", { class: "small" }, "不必解鎖，任選一關、一個階段或全書，題數 5／8／10")),
     link("#/wrong", "btn", el("b", {}, `錯題本（${nw} 題）`), el("br"), el("span", { class: "small" }, "看答錯過的題目，再練一次")),
     link("#/leader", "btn", el("b", {}, "帶領者模式"), el("br"), el("span", { class: "small" }, "投影給小組一起玩，1～6 組輪流作答")),
-    link("#/collection", "btn", el("b", {}, "收藏"), el("br"), el("span", { class: "small" }, `書籤卡 ${R.cardCount()}／108・徽章 ${R.badgeCount()}／7・讀經足跡`)));
+    link("#/collection", "btn", el("b", {}, "收藏"), el("br"), el("span", { class: "small" }, `書籤卡 ${R.cardCount()}／108・徽章 ${R.badgeCount()}／7・讀經足跡`)),
+    link("#/about", "btn ghost", "關於・意見回饋"));
 }
 
 // 闖關地圖
@@ -103,14 +107,16 @@ async function levelPage(pid) {
   if (!INDEX.stages[n - 1] || !unlocked(n)) return map();
   const st = await stage(n); const lv = st.levels.find(l => l.id === "p" + pid);
   if (!lv) return map();
-  if (!load("settings").showVerses) return play(G.newRound(lv, n));   // D-067：不先列經文時直接答題
+  if (!load("settings").showVerses) return startLevel(lv, n);   // D-067：不先列經文時直接答題
   const verses = el("div", { class: "scripture verses" }, ...lv.verses.map(([c, v, t]) => el("p", {}, el("sup", {}, `${c}:${v}`), t)));
   view(n, hero(lv.id, lvAlt(n, lv)), el("p", { class: "kicker" }, `第 ${n} 階段・${st.name}`), el("h1", {}, `第 ${lv.n} 關・${lv.title}`),
     el("p", { class: "sub" }, `馬太福音 ${lv.range}`, lv.exam ? `（出題範圍 ${lv.exam}）` : ""),
     el("div", { class: "card" }, el("details", { open: true }, el("summary", {}, "先讀經文"), verses)),
-    el("button", { class: "btn primary", type: "button", on: { click: () => play(G.newRound(lv, n)) } }, "讀好了，開始答題"),
+    el("button", { class: "btn primary", type: "button", on: { click: () => startLevel(lv, n) } }, "讀好了，開始答題"),
     link(`#/s/${n}`, "btn ghost", "回關卡列表"));
 }
+
+function startLevel(lv, n) { track("play/level"); play(G.newRound(lv, n)); }
 
 // 答題（闖關與自由行共用）
 function play(round) {
@@ -167,7 +173,7 @@ function burst() {
 
 // 結算（闖關）
 function result(round) {
-  const r = G.finish(round);
+  const r = G.finish(round); track("finish/level");
   Snd.play(!r.passed ? "retry" : r.perfect ? "perfect" : "clear");
   const lv = round.level; const s = INDEX.stages[round.stageN - 1];
   const done = G.stageDone(s);
@@ -236,10 +242,11 @@ async function startFree(f) {
     if (f.scope === "wrong") { const ids = new Set(wrongIds()); pool = pool.filter(w => ids.has(w.id)); }
   }
   if (!pool.length) return freePage();
+  track("play/free-" + f.scope);
   play(G.newFreeRound(pool, { scope: f.scope, n: f.n, label, stage: st }));
 }
 function freeResult(round) {
-  const r = G.finishFree(round); R.markToday(); Snd.play(r.perfect ? "perfect" : "clear");
+  const r = G.finishFree(round); R.markToday(); track("finish/free-" + round.opt.scope); Snd.play(r.perfect ? "perfect" : "clear");
   view(round.opt.stage, el("div", { class: "resulthead" }, r.perfect ? burst() : null, el("h1", { class: "center" }, r.perfect ? "全部答對！" : "完成")),
     el("p", { class: "center big2" + (r.perfect ? " rise" : "") }, `答對 ${r.correct} / ${r.n} 題`),
     el("p", { class: "center small" }, `自由行・${round.opt.label}`, round.usedPass ? "（含通關）" : ""),
@@ -299,7 +306,68 @@ function settings() {
       el("span", { class: "row" }, ...[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => el("label", { class: "btn opt-radio" + (st.vol === v ? " picked" : "") },
         el("input", { type: "radio", name: "vol", value: v, checked: st.vol === v, on: { change: () => { const o = load("settings"); o.vol = v; save("settings", o); Snd.play("clear"); settings(); } } }), t)),
         el("button", { class: "btn", type: "button", on: { click: () => { Snd.play("ok"); Snd.play("perfect", .5); } } }, "試聽")))),
+    el("h2", {}, "離線使用與安裝"), offlineCard(),
     el("a", { class: "btn ghost", href: backTo }, "返回"));
+}
+
+// 離線使用與安裝（架構提案 §8；D-065②：大圖看過才存，另可一次下載全部）
+function allImageNames() { return [...INDEX.stages.map(s => s.cover), ...INDEX.stages.flatMap(s => s.levels.map(l => l.id))]; }
+function offlineCard() {
+  const box = el("div", { class: "card setting offline", id: "offline" });
+  let busy = null;
+  async function draw() {
+    if (!PWA.SW_ON) {
+      box.replaceChildren(el("span", {}, el("b", {}, "離線使用"), el("br"), el("span", { class: "small" }, "離線功能只在正式網址啟用；這個預覽頁面需要網路。")));
+      return;
+    }
+    const s = await PWA.status(); const names = allImageNames(); const total = names.length;
+    const all = s.img >= total;
+    const dl = el("button", { class: "btn", type: "button", id: "dlAll", disabled: all || !!busy || !s.ready, on: { click: async () => {
+      track("offline/download"); busy = "0";
+      try {
+        const r = await PWA.downloadAll(names, (d, t) => { busy = `${d}／${t}`; const m = box.querySelector("#dlMsg"); if (m) m.textContent = `下載中… ${busy}`; });
+        busy = null; await draw();
+        if (r.failed) box.querySelector("#dlMsg").textContent = `有 ${r.failed} 張沒有下載成功，請連上網路後再按一次。`;
+      } catch (e) { busy = null; await draw(); box.querySelector("#dlMsg").textContent = e.message; }
+    } } }, all ? "全部圖片都已存好" : "下載全部圖片供離線使用（約 20 MB）");
+    let inst;
+    if (PWA.installed()) inst = el("p", { class: "small" }, "已安裝到主畫面。");
+    else if (PWA.canPrompt()) inst = el("button", { class: "btn", type: "button", id: "installBtn", on: { click: async () => { if (await PWA.promptInstall()) track("app/install"); draw(); } } }, "安裝到主畫面");
+    else if (PWA.isIOS()) inst = el("p", { class: "small" }, "iPhone、iPad：用 Safari 打開本頁，按「分享」，再選「加入主畫面」。");
+    else inst = el("p", { class: "small" }, "可以在瀏覽器選單中選「安裝」或「加到主畫面」，像 App 一樣從桌面打開。");
+    box.replaceChildren(el("span", {},
+      el("p", { class: "small" }, s.ready ? "程式、題目和小圖已存在這台裝置上，沒有網路也能玩。" : "第一次在有網路時打開，會自動把程式、題目和小圖存起來；之後沒有網路也能玩。"),
+      el("p", { class: "small", id: "imgCount" }, `大圖已存 ${s.img}／${total} 張。看過的圖會自動存起來；想一次存齊，請在有 Wi-Fi 時按下面的按鈕。`),
+      dl, el("p", { class: "small", id: "dlMsg", "aria-live": "polite" }, busy ? `下載中… ${busy}` : ""), inst));
+  }
+  draw(); PWA.onChange(() => { if (box.isConnected) draw(); });
+  return box;
+}
+
+// 關於（上線管理規範 v1.1 第 7 節；架構提案 §5）
+function about() {
+  const sec = (title, ...kids) => el("section", { class: "card about" }, el("h2", {}, title), ...kids);
+  const p = (...k) => el("p", {}, ...k);
+  view(null, el("h1", {}, "關於"),
+    sec("這個遊戲", p("「與主同行・馬太福音」跟著馬太福音的故事，分成 7 個階段、108 關，一關一關讀經、一關一關答題。答錯不扣分，人人都能得分；適合不熟章節的弟兄姊妹、長輩、主日學，也可以由帶領者投影給小組一起玩。")),
+    sec("意見回饋", p("發現錯字、說明不妥、操作問題，或有任何建議，歡迎填寫意見回饋表單（約 2 分鐘，免登入，題目皆選填）。"),
+      FEEDBACK_URL ? el("a", { class: "btn primary", id: "feedback", href: FEEDBACK_URL, target: "_blank", rel: "noopener" }, "填寫意見回饋表單") : el("p", { class: "small", id: "feedback" }, "意見回饋表單準備中。")),
+    sec("經文", p("經文採用和合本（繁體，公版），取自 scrollmapper/bible_databases（固定版本 59b18c5）。畫面上的經文一律由程式依章節從原文檔取出，不改動字句；題目引用時略去括號內的譯註。經文以引號加出處的固定樣式顯示，和題目、說明等編者文字分開。")),
+    sec("題目與說明", p("關名、題目、選項、一句白話說明與答後說明由編者撰寫（以 AI 協助起草），經程式核對與兩輪獨立 AI 審核。這些文字不是權威解經，僅供參考，請以聖經原文為準。")),
+    sec("插圖", p("插圖為 AI 示意圖：由 AI 繪圖工具依編者撰寫的描述繪製，再由編者對照經文檢查。只是幫助想像的示意，不代表歷史上的真實樣貌。")),
+    sec("使用統計", p("本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及闖關、自由行、帶領者模式開始與完成，得到書籤卡、徽章、證書，下載圖片、列印證書等功能被使用的次數。不使用 cookie，不記錄個人身分、分數或作答內容。離線遊玩時不會回報。")),
+    sec("隱私", p("遊戲沒有帳號。進度、星星、通關次數、錯題本、收藏和設定只存在您自己的瀏覽器裡，不會上傳。換手機、換瀏覽器或清除瀏覽器資料時，這些紀錄會消失。")),
+    sec("離線使用", p("打開過一次以後，程式、題目和小圖會存在裝置上，沒有網路也能玩；大圖看過才存，也可以在設定頁一次下載全部圖片，或把遊戲安裝到主畫面。"), link("#/settings", "btn", "前往設定：離線使用與安裝")),
+    sec("來源與授權",
+      p("程式以 MIT 授權公開於 GitHub（", el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, "github.com/eflyjidu/walk-matthew"), "）；其餘各部分依下列各自的授權，詳見 repo 中的 LICENSE 檔："),
+      el("ul", {},
+        el("li", {}, "經文：和合本，公版（Public Domain）；原文檔取自 scrollmapper/bible_databases（MIT 授權）。"),
+        el("li", {}, "題目、說明與關名：CC BY 4.0（引用請註明出處「與主同行・馬太福音」）。"),
+        el("li", {}, "插圖：AI 示意圖，CC BY 4.0。"),
+        el("li", {}, "音效：由程式即時合成，不使用音檔。"),
+        el("li", {}, "字型：Noto Serif TC（SIL Open Font License 1.1），由 Google Fonts 載入；離線時改用裝置內建的字型。"))),
+    el("p", { class: "small center" }, `版本 ${VERSION}`),
+    link("#/", "btn ghost", "回首頁"));
 }
 
 const ctx = () => ({ el, txt, scripture, hero, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer });
@@ -313,6 +381,7 @@ async function route() {
     let m;
     if (h === "map") return map();
     if (h === "settings") return settings();
+    if (h === "about") return about();
     if (h === "free") return freePage();
     if (h === "wrong") return wrongPage();
     if (h === "leader") return leaderSetup(ctx());
@@ -334,4 +403,4 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest('a[href^="#"]');
   if (a && a.getAttribute("href") === (location.hash || "#/")) { e.preventDefault(); route(); }
 });
-load("progress"); applySettings(); route();
+load("progress"); applySettings(); PWA.init(); route();

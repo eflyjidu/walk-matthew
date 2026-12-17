@@ -23,7 +23,7 @@ for n in range(1, 8):
                 assert len(w["opts"]) == 4, w["id"]
 ok(tot == 1253, f"共 1,253 題（實得 {tot}）")
 # D-002：網頁程式碼不得含 8 字以上與 ChiUn.json 相同的字串
-code = [os.path.join(ROOT, "web", "index.html")] + glob.glob(os.path.join(ROOT, "web", "css", "*.css")) + \
+code = [os.path.join(ROOT, "web", f) for f in ("index.html", "sw.js", "manifest.webmanifest")] + glob.glob(os.path.join(ROOT, "web", "css", "*.css")) + \
        glob.glob(os.path.join(ROOT, "web", "js", "**", "*.js"), recursive=True)
 hits = checks.d002_scan(code, checks.all_text(src))
 ok(not hits, f"D-002：網頁程式碼 {len(code)} 個檔不含經文" + (f"（命中 {hits}）" if hits else ""))

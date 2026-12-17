@@ -4,6 +4,7 @@ import { el } from "./types/_common.js";
 import { load, save } from "./store.js";
 import * as G from "./game.js";
 import { play } from "./sound.js";
+import { track } from "./site.js";
 
 const GAME = "與主同行・馬太福音";
 export const FINAL_TITLE = "同行到底";
@@ -203,7 +204,7 @@ export async function cardPage(c, pid, sample = false) {
   const url = cv.toDataURL("image/png");
   const name = safeName(`${GAME} 書籤卡 ${lv.id} ${lv.title}`) + ".png";
   holder.replaceChildren(el("img", { src: url, alt: `金句書籤卡：第 ${n} 階段第 ${lv.n} 關「${lv.title}」，金句出自馬太福音 ${lv.maxim.r}`, class: "bmimg", "data-w": cv.width, "data-h": cv.height }));
-  acts.append(el("a", { class: "btn primary", href: url, download: name }, "下載圖片"));
+  acts.append(el("a", { class: "btn primary", href: url, download: name, on: { click: () => { if (!sample) track("card/download"); } } }, "下載圖片"));
   try {
     const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
     const file = blob && new File([blob], name, { type: "image/png" });
@@ -236,7 +237,7 @@ export function certPage(c, sample = false) {
       el("div", { class: "certdate" }, el("span", {}, "日期"), dateIn)),
     el("div", { class: "noprint" },
       el("p", { class: "small" }, "填好名字和日期後按「列印」，可以印在紙上，或在列印視窗選「另存為 PDF」。"),
-      el("div", { class: "row" }, el("button", { class: "btn primary", type: "button", on: { click: () => window.print() } }, "列印"),
+      el("div", { class: "row" }, el("button", { class: "btn primary", type: "button", on: { click: () => { if (!sample) track("cert/print"); window.print(); } } }, "列印"),
         el("a", { href: "#/collection", class: "btn" }, "回收藏"))));
 }
 
@@ -247,7 +248,7 @@ export function resultRewards(c, round, r) {
   markToday();
   let delay = 0.9;
   if (r.stars === 3 && lv.maxim && awardCard(lv.id)) {
-    play("card", delay); delay += 1.1;
+    play("card", delay); delay += 1.1; track("reward/card");
     out.push(el("div", { class: "card center gotcard" },
       el("p", { class: "kick" }, "第一次就全部答對！得到一張金句書籤卡"),
       el("div", { class: "scripture" }, "「" + lv.maxim.t + "」", el("span", { class: "ref" }, "馬太福音 " + lv.maxim.r)),
@@ -255,7 +256,8 @@ export function resultRewards(c, round, r) {
   }
   if (G.stageDone(s)) {
     const a = awardBadge(s.n);
-    if (a.badge) play("badge", delay);
+    if (a.badge) { play("badge", delay); track("reward/badge"); }
+    if (a.cert) track("reward/cert");
     if (a.badge) out.push(el("div", { class: "card center gotbadge" }, medal(s, true, "lg"),
       el("p", {}, `第 ${s.n} 階段全部過關，得到徽章和稱號「${s.title}」！`)));
     if (a.cert) out.push(el("div", { class: "card center" }, el("p", {}, `七個階段全部完成！得到完成證書與稱號「${FINAL_TITLE}」。`),
