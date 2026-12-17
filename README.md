@@ -29,7 +29,7 @@ python3 -I tests/t_play.py
 經文一律由程式從原文檔取出；網頁程式碼不得含經文（`tests/t_data.py` 自動檢查）。
 
 ## 意見回饋與使用統計
-- 意見回饋：關於頁連結 Google 表單（準備中）
+- 意見回饋：關於頁連結 Google 表單 https://forms.gle/NesYj6vYnE2Z9bFW9（9 題皆選填、免登入）
 - 使用統計：GoatCounter 匿名統計，只在正式網址載入；事件前綴 `wm/`（play、finish、reward 等），不記個人身分、分數或作答內容；進度與設定只存在玩家瀏覽器（`wm-` 開頭）
 
 ## 授權

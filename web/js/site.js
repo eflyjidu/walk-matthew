@@ -3,7 +3,7 @@
 export const HOST = "eflyjidu.github.io";
 export const GC_SITE = "eflyjidu";
 export const REPO_URL = "https://github.com/eflyjidu/walk-matthew";
-export const FEEDBACK_URL = "";   // 意見回饋表單（forms.gle 連結；空白時關於頁顯示「準備中」，不可部署）
+export const FEEDBACK_URL = "https://forms.gle/NesYj6vYnE2Z9bFW9";   // 意見回饋表單（forms.gle 連結；空白時關於頁顯示「準備中」，不可部署）
 const STATS_ON = location.hostname === HOST;
 export function track(name) {
   try { if (STATS_ON && window.goatcounter && goatcounter.count) goatcounter.count({ path: "wm/" + name, title: name, event: true }); } catch (e) { /* 略過 */ }
