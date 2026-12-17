@@ -1,4 +1,6 @@
-"""畫面測試（Playwright）：python3 -I tests/t_play.py。本機伺服器提供 web/，玩第 1 階段各關一局。"""
+"""畫面測試（Playwright）：python3 -I tests/t_play.py [--quick]
+本機伺服器提供 web/。第 2 期：七階段依序解鎖、108 關各玩一局（375 寬）、自由行（一關／階段／全書／錯題本，5／8／10 題）、
+錯題本頁、通關、存檔損壞重設、設定（先列經文、動畫）、各階段主色。"""
 import re, http.server, json, os, socketserver, sys, threading
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -9,13 +11,14 @@ class H(http.server.SimpleHTTPRequestHandler):
 srv = socketserver.TCPServer(("127.0.0.1", 0), H); port = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{port}/"
-st1 = json.load(open(os.path.join(WEB, "data", "stage1.json"), encoding="utf-8"))
+STG = [json.load(open(os.path.join(WEB, "data", f"stage{n}.json"), encoding="utf-8")) for n in range(1, 8)]
+ITEM = {w["id"]: w for s in STG for l in s["levels"] for w in l["items"]}
+QUICK = "--quick" in sys.argv
 fails, errors = [], []
 
 def answer(page, correct_q):
     """依資料作答：correct_q=True 選正解。"""
-    qid = page.locator(".q").get_attribute("data-id")
-    item = next(w for l in st1["levels"] for w in l["items"] if w["id"] == qid)
+    item = ITEM[page.locator(".q").get_attribute("data-id")]
     if "seq" in item:
         names = [s["t"] for s in item["seq"]]
         if not correct_q: names = names[::-1]
@@ -32,59 +35,129 @@ def answer(page, correct_q):
         t = item["opts"][0 if correct_q else 1]["t"]
         page.locator("main button.btn").filter(has_text=re.compile("^「?" + re.escape(t) + "」?$")).first.click()
 
+def run_round(page, correct=True, tag=""):
+    """作答到結算，回傳題數與題號。"""
+    n, ids = 0, []
+    while True:
+        page.wait_for_selector(".q")
+        ids.append(page.locator(".q").get_attribute("data-id"))
+        answer(page, correct); n += 1
+        if correct and page.locator(".feedback.bad").count(): fails.append(f"{tag} 正解被判錯：{ids[-1]}")
+        nxt = page.get_by_role("button", name="下一題")
+        if nxt.count(): nxt.click(); continue
+        page.get_by_role("button", name="看結果").click(); break
+    return n, ids
+
+def unlock_all(page, upto=7):
+    lv = {l["id"]: {"best": 1, "plays": 1} for s in STG[:upto - 1] for l in s["levels"]}
+    page.evaluate("p => localStorage.setItem('wm-progress', JSON.stringify({v:1, levels:p}))", lv)
+
+def go(page, h):
+    """先到別的網址再過去，確保觸發 hashchange（答題中網址不變）。"""
+    page.goto(BASE + "#/x"); page.goto(BASE + h)
+
+def ls(page, k): return page.evaluate(f"JSON.parse(localStorage.getItem('wm-{k}'))")
+
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((375, 740), (768, 1024), (1280, 900)):
+        full = w == 375 and not QUICK
         ctx = b.new_context(viewport={"width": w, "height": h})
         page = ctx.new_page(); page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(BASE); page.get_by_text("開始闖關").click()
-        page.locator("a.stage").first.click()
-        levels = st1["levels"] if w == 375 else st1["levels"][:2]
-        for lv in levels:
-            page.goto(BASE + "#/p/" + lv["id"][1:]); page.get_by_text("讀好了，開始答題").click()
-            n = 0
-            while True:
-                page.wait_for_selector(".q")
-                answer(page, True); n += 1
-                if page.locator(".feedback.bad").count(): fails.append(f"{w}px {lv['id']} 正解被判錯：{page.locator('.q').inner_text()}")
-                nxt = page.get_by_role("button", name="下一題")
-                if nxt.count(): nxt.click(); continue
-                page.get_by_role("button", name="看結果").click(); break
+        page.goto(BASE); page.get_by_text("開始闖關").click(); page.wait_for_selector(".stage")
+        # 解鎖：一開始只有第 1 階段
+        if page.locator("a.stage").count() != 1 or page.locator(".stage.locked").count() != 6: fails.append(f"{w}px 初始解鎖不對")
+        go(page, "#/s/2"); page.wait_for_timeout(300)
+        if page.locator(".levels").count(): fails.append(f"{w}px 第 2 階段未解鎖卻能進入")
+        # 第 1 階段各關正解全對（375 全部、其他寬 2 關）
+        for lv in (STG[0]["levels"] if w == 375 else STG[0]["levels"][:2]):
+            go(page, "#/p/" + lv["id"][1:]); page.get_by_text("讀好了，開始答題").click()
+            n, _ = run_round(page, True, f"{w}px {lv['id']}")
             txt = page.locator("main").inner_text()
-            exp = min(5, n)
-            if "過關" not in txt or f"答對 {n} / {n}" not in txt: fails.append(f"{w}px {lv['id']} 結算不對：{txt[:60]}")
-            if lv["id"] != "p01-01" and n != 5: fails.append(f"{lv['id']} 題數 {n}")
-        # 答錯測試：全錯 → 不過關、記入錯題本
-        page.goto(BASE + "#/p/01-03"); page.get_by_text("讀好了，開始答題").click()
-        while True:
-            page.wait_for_selector(".q"); answer(page, False)
-            nxt = page.get_by_role("button", name="下一題")
-            if nxt.count(): nxt.click(); continue
-            page.get_by_role("button", name="看結果").click(); break
+            if "過關" not in txt or f"答對 {n} / {n}" not in txt or n != 5: fails.append(f"{w}px {lv['id']} 結算不對（{n} 題）：{txt[:40]}")
+        if w == 375:
+            go(page, "#/map"); page.wait_for_selector(".stage")
+            if page.locator("a.stage").count() != 2: fails.append("第 1 階段全過後第 2 階段沒有開放")
+        # 主色：第 3 階段頁用第 3 階段顏色
+        unlock_all(page); page.goto(BASE + "#/s/3"); page.wait_for_selector(".levels")
+        acc = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase()")
+        if acc != STG[2]["color"].lower(): fails.append(f"{w}px 第 3 階段主色 {acc}")
+        if page.locator("a.stage").count(): pass
+        go(page, "#/map"); page.wait_for_selector(".stage")
+        if page.locator("a.stage").count() != 7: fails.append(f"{w}px 全部過關後地圖沒有全開")
+        # 抽題：108 關各抽 30 次都要有 5 題、互斥組不重疊、陷阱 ≤2（直接呼叫 game.js）
+        if w == 375:
+            short = page.evaluate("""async () => { const G = await import('./js/game.js'); const bad = [];
+              for (let n = 1; n <= 7; n++) { const S = await (await fetch(`data/stage${n}.json`)).json();
+                for (const l of S.levels) for (let k = 0; k < 30; k++) { const r = G.newRound(l, n).qs;
+                  const gs = r.flatMap(q => q.excl || []); const tr = r.filter(q => q.trap).length;
+                  if (r.length !== 5 || new Set(gs).size !== gs.length || tr > 2) { bad.push(l.id); break; } } }
+              return bad; }""")
+            if short: fails.append("抽題不足或違規：" + "、".join(short))
+        # 108 關各玩一局（375 寬；含 D-066 補題的 7 關）
+        todo = [l for s in STG for l in s["levels"]] if full else [l for s in STG for l in s["levels"] if l["id"] in
+                ("p01-01", "p04-08", "p05-04", "p06-02", "p06-10", "p06-16", "p07-02")]
+        if w != 375: todo = todo[:3]
+        for lv in todo:
+            go(page, "#/p/" + lv["id"][1:]); page.get_by_text("讀好了，開始答題").click()
+            n, ids = run_round(page, True, f"{w}px {lv['id']}")
+            if n != 5 or len(set(ids)) != 5: fails.append(f"{w}px {lv['id']} 題數 {n}")
+            if "過關" not in page.locator("main").inner_text(): fails.append(f"{w}px {lv['id']} 沒有過關")
+        # 答錯：全錯 → 不過關、記入錯題本
+        page.evaluate("localStorage.removeItem('wm-wrong')")
+        go(page, "#/p/01-03"); page.get_by_text("讀好了，開始答題").click()
+        _, bad_ids = run_round(page, False)
         if "再試一次" not in page.locator("main").inner_text(): fails.append(f"{w}px 全錯卻過關")
-        wrong = page.evaluate("JSON.parse(localStorage.getItem('wm-wrong')).ids.length")
-        if wrong < 5: fails.append(f"{w}px 錯題本只有 {wrong}")
+        if sorted(ls(page, "wrong")["ids"]) != sorted(bad_ids): fails.append(f"{w}px 錯題本內容不對")
+        # 錯題本頁：列出、移出一題
+        go(page, "#/wrong"); page.wait_for_selector(".wrongitem")
+        if page.locator(".wrongitem").count() != 5: fails.append(f"{w}px 錯題本頁只列 {page.locator('.wrongitem').count()} 題")
+        page.locator(".wrongitem").first.get_by_role("button", name="移出錯題本").click(); page.wait_for_selector(".wrongitem")
+        if len(ls(page, "wrong")["ids"]) != 4: fails.append(f"{w}px 移出錯題失敗")
+        # 自由行：錯題本練習答對 → 移出、不影響關卡星
+        prog_before = ls(page, "progress")
+        go(page, "#/free"); page.locator("label", has_text="錯題本").click()
+        page.get_by_role("button", name="開始").click()
+        n, _ = run_round(page, True, f"{w}px 錯題本練習")
+        if n != 4 or ls(page, "wrong")["ids"]: fails.append(f"{w}px 錯題本練習後未移出（{n} 題，剩 {ls(page, 'wrong')['ids']}）")
+        if ls(page, "progress") != prog_before: fails.append(f"{w}px 自由行改到關卡星")
+        # 自由行：全書 10 題、階段 8 題、一關 5 題；滿分送通關
+        for scope, cnt in (("全書", 10), ("一個階段", 8), ("一關", 5)):
+            page.evaluate("localStorage.setItem('wm-pass', JSON.stringify({v:1,n:3}))")
+            go(page, "#/free"); page.locator("label", has_text=scope).click(); page.locator("label", has_text=f"{cnt} 題").click()
+            if scope != "全書": page.select_option("#freeStage", "6")
+            page.get_by_role("button", name="開始").click()
+            n, ids = run_round(page, True, f"{w}px 自由行{scope}")
+            if n != cnt or len(set(ids)) != cnt: fails.append(f"{w}px 自由行{scope} 題數 {n}")
+            if scope != "全書" and not all(i.startswith("p06") for i in ids): fails.append(f"{w}px 自由行{scope} 範圍不對")
+            if ls(page, "pass")["n"] != 4: fails.append(f"{w}px 自由行滿分未送通關")
         # 通關：用一次通關
-        page.goto(BASE + "#/p/01-04"); page.get_by_text("讀好了，開始答題").click()
-        before = page.evaluate("JSON.parse(localStorage.getItem('wm-pass')).n")
+        go(page, "#/p/01-04"); page.get_by_text("讀好了，開始答題").click()
+        before = ls(page, "pass")["n"]
         page.get_by_text("用通關免答").click()
-        after = page.evaluate("JSON.parse(localStorage.getItem('wm-pass')).n")
-        if after != before - 1: fails.append(f"{w}px 通關未扣（{before}→{after}）")
+        if ls(page, "pass")["n"] != before - 1: fails.append(f"{w}px 通關未扣")
         # 存檔損壞重設
         page.evaluate("localStorage.setItem('wm-progress','{壞掉')"); page.goto(BASE + "#/s/1"); page.reload()
         if not page.locator(".levels").count(): fails.append(f"{w}px 存檔損壞後畫面壞掉")
-        # 設定：關掉先列經文 → 關卡頁經文收起
+        # 設定：先列經文開關
         page.goto(BASE + "#/settings"); page.locator("#showVerses").uncheck()
         page.goto(BASE + "#/s/1"); page.locator(".levels a").nth(1).click(); page.wait_for_selector(".q")
         if page.locator("details").count(): fails.append(f"{w}px 設定關掉後仍出現先讀經文畫面")
         page.goto(BASE + "#/settings"); page.locator("#showVerses").check()
         page.goto(BASE + "#/p/01-05")
         if not page.locator("details[open]").count(): fails.append(f"{w}px 設定打開後沒有先讀經文")
+        # 設定：動畫開關（舊存檔沒有 anim 欄位時預設開）
+        page.evaluate("localStorage.setItem('wm-settings', JSON.stringify({v:1, showVerses:true}))"); page.goto(BASE + "#/settings"); page.reload()
+        if page.evaluate("document.documentElement.classList.contains('noanim')") or not page.locator("#anim").is_checked():
+            fails.append(f"{w}px 舊存檔的動畫預設不是開")
+        page.locator("#anim").uncheck()
+        if not page.evaluate("document.documentElement.classList.contains('noanim')"): fails.append(f"{w}px 關動畫無效")
+        page.locator("#anim").check()
         if w == 375:
-            page.goto(BASE + "#/p/01-09"); page.get_by_text("讀好了，開始答題").click(); page.wait_for_selector(".q")
-            page.screenshot(path="/tmp/shot_q.png")
-            page.goto(BASE + "#/p/01-09"); page.screenshot(path="/tmp/shot_level.png")
+            for name, url in (("home", "#/"), ("map", "#/map"), ("free", "#/free"), ("wrong", "#/wrong")):
+                page.goto(BASE + url); page.wait_for_timeout(300); page.screenshot(path=f"/tmp/shot_{name}.png")
         ctx.close()
     b.close()
-print("\n".join(fails + errors) or "全部通過：375／768／1280，第 1 階段 10 關正解全對、全錯不過關、錯題本、通關扣次、存檔損壞重設、設定先列經文開關")
+print("\n".join(fails + errors) or ("全部通過：375／768／1280；解鎖、" + ("108 關各一局" if not QUICK else "7 關補題各一局")
+      + "、自由行四種範圍與 5／8／10 題、錯題本頁與練習、通關、存檔損壞重設、設定兩個開關、階段主色"))
 sys.exit(1 if fails or errors else 0)

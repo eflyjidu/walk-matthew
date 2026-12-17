@@ -21,7 +21,7 @@ for n in range(1, 8):
         for w in lv["items"]:
             if "opts" in w and w["kind"] != "order":
                 assert len(w["opts"]) == 4, w["id"]
-ok(tot == 1248, f"共 1,248 題（實得 {tot}）")
+ok(tot == 1253, f"共 1,253 題（實得 {tot}）")
 # D-002：網頁程式碼不得含 8 字以上與 ChiUn.json 相同的字串
 code = [os.path.join(ROOT, "web", "index.html")] + glob.glob(os.path.join(ROOT, "web", "css", "*.css")) + \
        glob.glob(os.path.join(ROOT, "web", "js", "**", "*.js"), recursive=True)

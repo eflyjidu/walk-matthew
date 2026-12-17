@@ -3,8 +3,8 @@ const V = 1;
 const DEFAULTS = {
   progress: () => ({ v: V, levels: {} }),   // levels[id] = { best: 0~3, plays: n }
   pass: () => ({ v: V, n: 3 }),             // 通關次數：開局 3、上限 9（D-016、D-017）
-  wrong: () => ({ v: V, ids: [] }),         // 錯題本
-  settings: () => ({ v: V, showVerses: true }),  // 設定：進入關卡時先列出經文（D-067，預設開）
+  wrong: () => ({ v: V, ids: [] }),         // 錯題本（題號；不影響關卡星）
+  settings: () => ({ v: V, showVerses: true, anim: true }),  // 先列經文（D-067）、動畫（D-068），預設都開
 };
 export const PASS_MAX = 9;
 
@@ -15,7 +15,10 @@ try { ls = window.localStorage; ls.setItem("wm-test", "1"); ls.removeItem("wm-te
 export function load(name) {
   try {
     const raw = ls.getItem("wm-" + name);
-    if (raw) { const o = JSON.parse(raw); if (o && o.v === V) return o; }
+    if (raw) {
+      const o = JSON.parse(raw);
+      if (o && o.v === V) return { ...DEFAULTS[name](), ...o };   // 舊存檔缺的新欄位補預設值
+    }
   } catch (e) { /* 損壞：重設這一筆 */ }
   const d = DEFAULTS[name](); save(name, d); return d;
 }
@@ -23,3 +26,5 @@ export function save(name, obj) { try { ls.setItem("wm-" + name, JSON.stringify(
 
 export function levelInfo(id) { return load("progress").levels[id] || { best: 0, plays: 0 }; }
 export function passCount() { return load("pass").n; }
+export function wrongIds() { return load("wrong").ids; }
+export function removeWrong(ids) { const w = load("wrong"); w.ids = w.ids.filter(x => !ids.includes(x)); save("wrong", w); }
