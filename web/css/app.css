@@ -322,7 +322,7 @@ main { max-width: 1040px; padding: 1rem 1.2rem 3rem; }
   background: rgba(255, 250, 240, .7); color: var(--ink); font-size: .9rem; text-decoration: none; }
 .pass img { width: 1.1rem; height: 1.1rem; }
 .gear:hover, .mode a:not([aria-current]):hover { background: rgba(255, 250, 240, 1); }
-@media (max-width: 560px) { .brand small, .navabout { display: none; } .bar { padding: .45rem .7rem; } .pass, .gear { padding: 0 .6rem; min-height: 38px; } .mode a { padding: 0 .6rem; } }
+@media (max-width: 560px) { .navabout { display: none; } .bar { padding: .45rem .7rem; } .pass, .gear { padding: 0 .6rem; min-height: 38px; } .mode a { padding: 0 .6rem; } }
 html.leader .mode a[aria-current] { background: var(--accent); }
 /* 手繪素材（CSS mask 填主色） */
 .rule { display: block; height: 11px; background: var(--cc, var(--accent)); -webkit-mask: var(--rule) center / 100% 100% no-repeat; mask: var(--rule) center / 100% 100% no-repeat; }
@@ -495,3 +495,38 @@ h1.title span { display: inline-block; }
   .ldstages { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .ldstage .wmedal { width: 66px; height: 66px; }
 }
+
+/* ===== BE6（D-085）：模式小字、放棄、開始與返回同一列、階段頁格子 ===== */
+.brand small { white-space: nowrap; color: var(--accent); font-weight: 700; }
+.actrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .7rem; max-width: 640px; margin: 1rem auto .4rem; }
+.actrow .btn { margin: 0; min-height: 56px; display: grid; place-items: center; text-align: center; }
+.actrow .btn:not(.primary) { background: rgba(255, 250, 240, .7); }
+.metar { display: inline-flex; align-items: center; gap: .5rem; }
+.giveup { font: inherit; font-size: .9rem; min-height: 36px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 250, 240, .8);
+  color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.giveup.armed { border-color: var(--bad); color: #fff; background: var(--bad); text-decoration: none; font-weight: 700; }
+.meta { align-items: center; gap: .5rem; }
+.stagetop { display: flex; align-items: center; gap: 1rem; margin: .2rem 0 .8rem; }
+.stagetop .wmedal { width: 110px; height: 110px; }
+.stagetop > div { flex: 1; min-width: 0; }
+.stagetop h1.title { color: var(--accent); margin: .1rem 0 .2rem; }
+.stagetop .sub { margin: 0 0 .4rem; }
+.stagetop .gaterow .meter { max-width: 320px; }
+.lvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .6rem; }
+.lvgrid li { border: 0; }
+.lvgrid .lvcard { position: relative; display: flex; align-items: center; gap: .7rem; padding: 1rem .8rem .7rem; border: 1px solid var(--line); border-radius: 6px;
+  background: rgba(255, 250, 240, .62); color: var(--ink); text-decoration: none; }
+.lvgrid .lvcard:hover { background: rgba(255, 250, 240, .92); }
+.lvgrid .lvcard .rule { position: absolute; left: .6rem; right: .6rem; top: .25rem; height: 8px; background: var(--line); }
+.lvgrid .cleared .lvcard .rule { background: var(--accent); }
+.lvgrid .grow { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.lvgrid .sname b { font-size: 1.05rem; line-height: 1.35; }
+.lvgrid .sname .ring { width: 1.7rem; height: 1.7rem; font-size: .8rem; }
+.lvgrid .stars { font-size: .85rem; flex: none; }
+@media (max-width: 560px) { .stagetop .wmedal { width: 84px; height: 84px; } .stagetop h1.title { font-size: 1.8rem; } }
+.giveup, .meta .tag { white-space: nowrap; }
+.metar { flex: none; }
+.actrow { grid-template-columns: auto minmax(0, 1fr); }
+.actrow .btn:not(.primary) { padding: 0 1.4rem; white-space: nowrap; }
+@media (min-width: 640px) { .ldgrid.two { grid-template-columns: 1fr 1fr; } }
+.actrow .btn.primary { padding: 0 .7rem; }

@@ -19,6 +19,7 @@ import * as Snd from "./sound.js";
 import { track, FEEDBACK_URL, REPO_URL } from "./site.js";
 import * as PWA from "./pwa.js";
 import { VERSION } from "./version.js";
+import * as U from "./ui.js";
 
 const TYPES = { story_pick, order, cloze, maxim, number, who_said, who_to, said_what, word, match };
 const TYPE_NAME = { "1": "故事四選一", "2": "哪個先記載", "3": "挖空選詞", "4": "排順序", "5": "金句接龍", "6": "數字題",
@@ -67,6 +68,19 @@ function dot(id, alt, cls = "") { return el("img", { class: "dot " + cls, src: `
 function lvAlt(n, l) { return `第 ${n} 階段第 ${l.n} 關「${l.title}」示意圖`; }
 // 依序解鎖（D-021）：前面每個階段的每一關都至少 ★
 function unlocked(n) { for (let k = 1; k < n; k++) if (!G.stageDone(INDEX.stages[k - 1])) return false; return true; }
+
+// 頁首名稱旁的小字：目前的遊戲模式（D-085；使用者指出原本一律寫「讀經闖關」與實際模式不符）
+function setMode(t) { const m = document.querySelector(".brand small"); if (m) m.textContent = t || ""; }
+// 作答中的「放棄」（D-085）：按一次變成「確定放棄？」，4 秒內再按一次才離開（不用跳出視窗）
+function giveUp(go) {
+  let armed = false, tm = null;
+  const b = el("button", { class: "giveup", type: "button", on: { click: () => {
+    if (armed) { clearTimeout(tm); go(); return; }
+    armed = true; b.textContent = "確定放棄？"; b.classList.add("armed");
+    tm = setTimeout(() => { armed = false; b.textContent = "放棄"; b.classList.remove("armed"); }, 4000);
+  } } }, "放棄");
+  return b;
+}
 
 // 首頁（D-082：仿聖經學習遊戲 matthew 的版面——大標、三張並排卡片、我的旅程；配手繪素材與首頁主視覺）
 function medalDot(s, done) {
@@ -118,15 +132,26 @@ function map() {
     link("#/", "btn ghost", "回首頁"));
 }
 
-// 階段：各關與關卡星
+// 階段頁（D-085：比照首頁——封面暈開、花環徽章＋明體階段名、進度；各關是紙片卡格子：段落圖小圓、手繪編號圈、關名、經文範圍、星星）
 async function stagePage(n) {
   if (!unlocked(n)) return map();
-  const s = INDEX.stages[n - 1];
-  view(n, hero(s.cover, `第 ${n} 階段「${s.name}」封面示意圖`, "cover"), el("p", { class: "kicker" }, `第 ${n} 階段・第 ${s.chapters[0]}–${s.chapters[1]} 章`), el("h1", { class: "stagehead" }, s.name), el("p", { class: "sub" }, `完成這個階段可得稱號「${s.title}」・已過關 ${G.stageCleared(s)}／${s.levels.length} 關`),
-    el("ul", { class: "levels" }, ...s.levels.map(l =>
-      el("li", {}, link(`#/p/${l.id.slice(1)}`, "", dot(l.id, lvAlt(n, l), "sm"), el("span", { class: "grow" }, el("b", {}, `第 ${l.n} 關・${l.title}`), el("br"),
-        el("span", { class: "small" }, `馬太福音 ${l.range}`)), stars(levelInfo(l.id).best))))),
-    link("#/map", "btn ghost", "回闖關地圖"));
+  const s = INDEX.stages[n - 1]; const got = G.stageCleared(s), done = G.stageDone(s);
+  view(n, hero(s.cover, `第 ${n} 階段「${s.name}」封面示意圖`, "cover"),
+    el("div", { class: "stagetop" }, medalDot(s, done),
+      el("div", {}, el("p", { class: "kicker" }, `第 ${n} 階段・第 ${s.chapters[0]}–${s.chapters[1]} 章・${s.levels.length} 關`),
+        el("h1", { class: "title stagehead" }, s.name),
+        el("p", { class: "sub" }, done ? `已完成，得到稱號「${s.title}」` : `完成這個階段可得稱號「${s.title}」`),
+        el("span", { class: "gaterow" }, el("span", { class: "meter", "aria-hidden": "true" }, el("span", { style: `width:${Math.round(got / s.levels.length * 100)}%;background:${s.color}` })),
+          el("span", { class: "small" }, `已過關 ${got}／${s.levels.length}`)))),
+    el("ul", { class: "levels lvgrid" }, ...s.levels.map(l => {
+      const best = levelInfo(l.id).best;
+      return el("li", { class: best ? "cleared" : "" }, link(`#/p/${l.id.slice(1)}`, "lvcard", el("span", { class: "rule", "aria-hidden": "true" }),
+        dot(l.id, lvAlt(n, l), "sm"),
+        el("span", { class: "grow" }, el("span", { class: "sname" }, el("span", { class: "ring", "aria-hidden": "true" }, l.n), el("b", {}, l.title)),
+          el("span", { class: "small" }, `馬太福音 ${l.range}`)),
+        stars(best)));
+    })),
+    U.actionRow(link("#/", "btn", "回首頁"), link("#/map", "btn primary", "回闖關地圖")));
 }
 
 // 關卡入口：先讀經文（簡單版）
@@ -140,8 +165,7 @@ async function levelPage(pid) {
   view(n, hero(lv.id, lvAlt(n, lv)), el("p", { class: "kicker" }, `第 ${n} 階段・${st.name}`), el("h1", {}, `第 ${lv.n} 關・${lv.title}`),
     el("p", { class: "sub" }, `馬太福音 ${lv.range}`, lv.exam ? `（出題範圍 ${lv.exam}）` : ""),
     el("div", { class: "card" }, el("details", { open: true }, el("summary", {}, "先讀經文"), verses)),
-    el("button", { class: "btn primary", type: "button", on: { click: () => startLevel(lv, n) } }, "讀好了，開始答題"),
-    link(`#/s/${n}`, "btn ghost", "回關卡列表"));
+    U.actionRow(link(`#/s/${n}`, "btn", "回關卡列表"), el("button", { class: "btn primary", type: "button", on: { click: () => startLevel(lv, n) } }, "讀好了，開始答題")));
 }
 
 function startLevel(lv, n) { track("play/level"); play(G.newRound(lv, n)); }
@@ -176,10 +200,13 @@ function play(round) {
   const sn = free ? (multi && round.opt.scope !== "stage" ? q._sn : round.opt.stage || q._sn) : round.stageN;
   // 混出多關時用階段封面（段落圖會透露是哪個故事）
   const pic = multi ? hero(INDEX.stages[q._sn - 1].cover, `第 ${q._sn} 階段封面示意圖`, "short") : hero(q._lid, lvAlt(q._sn, { n: q._ln, title: q._lt }), "short");
+  const back = free ? (round.opt.scope === "wrong" ? "#/wrong" : "#/free") : `#/s/${round.stageN}`;
   view(sn, pic,
-    el("div", { class: "meta" }, el("span", {}, `${where}・第 ${round.i + 1} / ${n} 題`), el("span", { class: "tag" }, TYPE_NAME[q.type] || "")),
+    el("div", { class: "meta" }, el("span", {}, `${where}・第 ${round.i + 1} / ${n} 題`),
+      el("span", { class: "metar" }, el("span", { class: "tag" }, TYPE_NAME[q.type] || ""), giveUp(() => { location.hash = back; if (location.hash === back) route(); }))),
     el("div", { class: "dots", "aria-hidden": "true" }, ...round.qs.map((_, k) => el("span", { class: k < round.i ? (round.results[k] === "bad" ? "bad" : "ok") : k === round.i ? "cur" : "" }))),
     el("p", { class: "q", "data-id": q.id }, q.q), box, fb, actions);
+  setMode(free ? (round.opt.scope === "wrong" ? "錯題本練習" : "自由行") : "闖關");
   handle = TYPES[q.kind].render(box, q, r => done(r));
 }
 function firstAnswer(q) {
@@ -222,38 +249,26 @@ function result(round) {
 }
 
 // 自由行（D-021、D-024）：範圍任選、題數 5／8／10，只有通關獎勵
+// 自由行（D-085：比照帶領者設定頁——明體大標、紙片卡、膠囊選項、花環徽章選階段；開始與回首頁同一列）
 async function freePage() {
   const f = { ...lastFree };
   const nw = wrongIds().length;
   const body = el("div", {});
-  function radio(name, value, label, checked, hint) {
-    return el("label", { class: "btn opt-radio" + (checked ? " picked" : "") },
-      el("input", { type: "radio", name, value, checked, on: { change: () => { f[name] = name === "n" ? Number(value) : value; draw(); } } }),
-      el("span", {}, el("b", {}, label), hint ? el("span", { class: "small" }, "　" + hint) : null));
-  }
-  function stageSel() {
-    return el("select", { class: "sel", id: "freeStage", "aria-label": "選擇階段", on: { change: e => { f.stage = Number(e.target.value); f.level = INDEX.stages[f.stage - 1].levels[0].id; draw(); } } },
-      ...INDEX.stages.map(s => el("option", { value: s.n, selected: s.n === f.stage }, `第 ${s.n} 階段・${s.name}`)));
-  }
-  function levelSel() {
-    return el("select", { class: "sel", id: "freeLevel", "aria-label": "選擇關", on: { change: e => { f.level = e.target.value; } } },
-      ...INDEX.stages[f.stage - 1].levels.map(l => el("option", { value: l.id, selected: l.id === f.level }, `第 ${l.n} 關・${l.title}`)));
-  }
   function draw() {
-    body.replaceChildren(...[
-      el("h2", {}, "範圍"),
-      radio("scope", "passage", "一關", f.scope === "passage"),
-      radio("scope", "stage", "一個階段", f.scope === "stage"),
-      radio("scope", "book", "全書", f.scope === "book", "1–28 章"),
-      radio("scope", "wrong", "錯題本", f.scope === "wrong", `${nw} 題`),
-      f.scope === "passage" || f.scope === "stage" ? el("div", { class: "card" }, stageSel(), f.scope === "passage" ? levelSel() : null) : null,
-      f.scope === "wrong" && !nw ? el("p", { class: "small" }, "錯題本目前是空的：答錯的題目會自動放進來。") : null,
-      el("h2", {}, "題數"),
-      el("div", { class: "row" }, ...G.FREE_COUNTS.map(k => radio("n", String(k), `${k} 題`, f.n === k))),
-      el("p", { class: "small" }, "自由行不先顯示經文、不計關卡星；一局全靠自己答對，一樣送 1 次通關。錯題本練習時答對的題，會從錯題本移出。"),
-      el("button", { class: "btn primary", type: "button", disabled: f.scope === "wrong" && !nw, on: { click: () => startFree(f) } }, "開始")].filter(Boolean));
+    const st = INDEX.stages[f.stage - 1];
+    body.replaceChildren(el("div", { class: "ldgrid two" },
+      U.box("範圍", f.scope === "book" || f.scope === "wrong" ? "#7A4E2D" : st.color, null,
+        U.pills("scope", [["passage", "一關"], ["stage", "一個階段"], ["book", "全書"], ["wrong", "錯題本"]], f.scope, v => { f.scope = v; draw(); }),
+        f.scope === "passage" || f.scope === "stage" ? U.stagePicker("freeStage", INDEX.stages, f.stage, k => { f.stage = k; f.level = INDEX.stages[k - 1].levels[0].id; draw(); }) : null,
+        f.scope === "passage" ? el("select", { class: "sel", id: "freeLevel", "aria-label": "選擇關", on: { change: e => { f.level = e.target.value; } } },
+          ...st.levels.map(l => el("option", { value: l.id, selected: l.id === f.level }, `第 ${l.n} 關・${l.title}`))) : null,
+        f.scope === "book" ? el("p", { class: "small" }, "全書 1–28 章，從 108 關一起抽題。") : null,
+        f.scope === "wrong" ? el("p", { class: "small" }, nw ? `錯題本有 ${nw} 題。練習答錯過的題目；答對（未用通關）就從錯題本移出。` : "錯題本目前是空的：答錯的題目會自動放進來。") : null),
+      U.box("題數", INDEX.stages[1].color, "不先顯示經文、不計關卡星。", U.pills("n", G.FREE_COUNTS.map(k => [k, `${k} 題`]), f.n, v => { f.n = Number(v); draw(); })),
+      U.box("通關", INDEX.stages[6].color, null, el("p", { class: "small" }, `目前有 ${passCount()} 次通關（可免答一題）。一局全靠自己答對，一樣送 1 次通關。`))),
+      U.actionRow(link("#/", "btn", "回首頁"), el("button", { class: "btn primary", type: "button", disabled: f.scope === "wrong" && !nw, on: { click: () => startFree(f) } }, "開始")));
   }
-  view(null, el("h1", {}, "自由行"), el("p", { class: "sub" }, "所有階段都開放，不必先解鎖。"), body, link("#/", "btn ghost", "回首頁"));
+  view(null, el("h1", { class: "title" }, "自由行"), el("p", { class: "sub" }, "所有階段都開放，不必先解鎖：任選一關、一個階段、全書，或練習錯題本。"), body);
   draw();
 }
 async function startFree(f) {
@@ -424,7 +439,7 @@ function about() {
     link("#/", "btn ghost", "回首頁"));
 }
 
-const ctx = () => ({ el, txt, scripture, hero, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer });
+const ctx = () => ({ el, txt, scripture, hero, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer, giveUp });
 let backTo = "#/";   // 設定頁的「返回」：回到進設定前的畫面（試玩頁內 history.back() 可能無效）
 async function route() {
   stopTimer(); document.documentElement.classList.remove("leader");
@@ -433,6 +448,8 @@ async function route() {
     if (!INDEX) { INDEX = await getJSON("data/index.json"); PWA.setImageNames(allImageNames()); }
     const h = location.hash.replace(/^#\/?/, "");
     let m;
+    setMode({ "": "讀經闖關", map: "闖關", free: "自由行", wrong: "錯題本", leader: "帶領者模式", collection: "收藏", cert: "收藏", settings: "設定", about: "關於", install: "安裝" }[h]
+      ?? (/^(s|p)\//.test(h) ? "闖關" : /^(card|sample)\//.test(h) ? "收藏" : "讀經闖關"));
     if (h === "map") return map();
     if (h === "settings") return settings();
     if (h === "about") return about();

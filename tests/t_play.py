@@ -190,7 +190,7 @@ with sync_playwright() as p:
         for scope, cnt in (("全書", 10), ("一個階段", 8), ("一關", 5)):
             page.evaluate("localStorage.setItem('wm-pass', JSON.stringify({v:1,n:3}))")
             go(page, "#/free"); page.locator("label", has_text=scope).click(); page.locator("label", has_text=f"{cnt} 題").click()
-            if scope != "全書": page.select_option("#freeStage", "6")
+            if scope != "全書": page.locator(".ldstage", has_text="往耶路撒冷").click()
             page.get_by_role("button", name="開始").click()
             n, ids = run_round(page, True, f"{w}px 自由行{scope}")
             if n != cnt or len(set(ids)) != cnt: fails.append(f"{w}px 自由行{scope} 題數 {n}")
