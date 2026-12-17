@@ -75,11 +75,11 @@ with sync_playwright() as p:
         if not page.locator(".levels").count(): fails.append(f"{w}px 存檔損壞後畫面壞掉")
         # 設定：關掉先列經文 → 關卡頁經文收起
         page.goto(BASE + "#/settings"); page.locator("#showVerses").uncheck()
-        page.goto(BASE + "#/p/01-02")
-        if page.locator("details").get_attribute("open") is not None: fails.append(f"{w}px 設定關掉後經文仍展開")
+        page.goto(BASE + "#/s/1"); page.locator(".levels a").nth(1).click(); page.wait_for_selector(".q")
+        if page.locator("details").count(): fails.append(f"{w}px 設定關掉後仍出現先讀經文畫面")
         page.goto(BASE + "#/settings"); page.locator("#showVerses").check()
         page.goto(BASE + "#/p/01-05")
-        if page.locator("details").get_attribute("open") is None: fails.append(f"{w}px 設定打開後經文沒展開")
+        if not page.locator("details[open]").count(): fails.append(f"{w}px 設定打開後沒有先讀經文")
         if w == 375:
             page.goto(BASE + "#/p/01-09"); page.get_by_text("讀好了，開始答題").click(); page.wait_for_selector(".q")
             page.screenshot(path="/tmp/shot_q.png")

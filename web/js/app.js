@@ -70,10 +70,11 @@ async function levelPage(pid) {
   if (!unlocked(n)) return map();
   const st = await stage(n); const lv = st.levels.find(l => l.id === "p" + pid);
   if (!lv) return map();
+  if (!load("settings").showVerses) return play(G.newRound(lv), st);   // D-067：不先列經文時直接答題
   const verses = el("div", { class: "scripture verses" }, ...lv.verses.map(([c, v, t]) => el("p", {}, el("sup", {}, `${c}:${v}`), t)));
   view(el("p", { class: "small" }, `第 ${n} 階段・${st.name}`), el("h1", {}, `第 ${lv.n} 關・${lv.title}`),
     el("p", { class: "sub" }, `馬太福音 ${lv.range}`, lv.exam ? `（出題範圍 ${lv.exam}）` : ""),
-    el("div", { class: "card" }, el("details", { open: load("settings").showVerses }, el("summary", {}, "先讀經文（點這裡打開／收起）"), verses)),
+    el("div", { class: "card" }, el("details", { open: true }, el("summary", {}, "先讀經文"), verses)),
     el("button", { class: "btn primary", type: "button", on: { click: () => play(G.newRound(lv), st) } }, "讀好了，開始答題"),
     link(`#/s/${n}`, "btn ghost", "回關卡列表"));
 }
@@ -136,7 +137,7 @@ function settings() {
   view(el("h1", {}, "設定"),
     el("label", { class: "card setting", for: "showVerses" }, box,
       el("span", {}, el("b", {}, "進入關卡時先列出該關經文"), el("br"),
-        el("span", { class: "small" }, "關掉後，經文會先收起來，想看時點「先讀經文」就能打開。"))),
+        el("span", { class: "small" }, "關掉後，點選關卡就直接開始答題，不先顯示經文。"))),
     el("button", { class: "btn ghost", type: "button", on: { click: () => history.back() } }, "返回"));
 }
 
