@@ -92,7 +92,8 @@ with sync_playwright() as p:
     go(page, "#/p/01-07"); page.wait_for_function("document.querySelector('.hero img') && document.querySelector('.hero img').complete")
     ok(img_ok(page, ".hero img"), "離線：下載後沒看過的大圖也能顯示")
     ctx.set_offline(False)
-    # 5. 新版 Service Worker
+    # 5. 新版 Service Worker（答題畫面不重新載入；回到首頁時自動重新載入一次）
+    page.evaluate("window.__old = 1")
     with open(os.path.join(app, "sw.js"), "w", encoding="utf-8") as f: f.write(sw_src.replace(f'const VERSION = "{VER}"', 'const VERSION = "test-new"'))
     page.evaluate("navigator.serviceWorker.getRegistration().then(r => r.update())")
     # wait_for_function 不會等 Promise，改用輪詢：等新版啟用、舊的 wm-shell 刪掉
@@ -101,6 +102,13 @@ with sync_playwright() as p:
         st = page.evaluate("navigator.serviceWorker.getRegistration().then(r => [!!r.installing, !!r.waiting, r.active && r.active.state])")
         if "wm-shell-test-new" in k and "wm-shell-" + VER not in k and st == [False, False, "activated"]: break
         page.wait_for_timeout(500)
+    page.wait_for_timeout(800)
+    ok(page.evaluate("window.__old") == 1, "新版接手：關卡畫面不自動重新載入")
+    with page.expect_navigation(timeout=15000): page.evaluate("location.hash = '#/'")
+    page.wait_for_selector("h1.title")
+    ok(page.evaluate("window.__old") is None, "新版接手：回到首頁時自動重新載入一次")
+    page.evaluate("window.__new = 1"); page.wait_for_timeout(1500)
+    ok(page.evaluate("window.__new") == 1, "重新載入後不再重複載入")
     c = caches(page)
     ok("wm-shell-" + VER not in c and c.get("wm-shell-test-new") == NPRE, "新版：舊的 wm-shell 刪除、新的預快取齊全" + ("" if "wm-shell-" + VER not in c and c.get("wm-shell-test-new") == NPRE else f"（{sorted(c.items())}）"))
     ok(img_count(page) == 115, "新版：大圖快取（版本相同）保留")
