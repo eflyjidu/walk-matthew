@@ -74,7 +74,8 @@ function map() {
     ...INDEX.stages.map(s => {
       const open = unlocked(s.n), done = G.stageDone(s), got = G.stageCleared(s);
       const body = [el("span", { class: "dotwrap" }, dot(s.cover, `第 ${s.n} 階段「${s.name}」封面示意圖`), el("span", { class: "num", style: `background:${s.color}` }, done ? "✓" : s.n)),
-        el("span", { class: "grow" }, el("b", {}, `第 ${s.n} 階段・${s.name}`), el("br"),
+        el("span", { class: "grow" }, el("span", { class: "gate " + (done ? "done" : open ? "open" : "shut"), style: open ? `--gc:${s.color}` : null }, done ? "已完成" : open ? "已開放" : "未開放"),
+          el("b", {}, `第 ${s.n} 階段・${s.name}`), el("br"),
           el("span", { class: "small" }, `第 ${s.chapters[0]}–${s.chapters[1]} 章・${s.levels.length} 關`
             + (open ? `・已過關 ${got} 關` : "・完成前一階段後開放")),
           open ? el("span", { class: "meter", "aria-hidden": "true" }, el("span", { style: `width:${Math.round(got / s.levels.length * 100)}%;background:${s.color}` })) : null),
@@ -290,12 +291,14 @@ function settings() {
   view(null, el("h1", {}, "設定"),
     toggle("showVerses", "進入關卡時先列出該關經文", "關掉後，點選關卡就直接開始答題，不先顯示經文。"),
     toggle("anim", "答對與過關的小動畫", "關掉後，畫面不會有跳動或彩色小點。"),
-    el("button", { class: "btn ghost", type: "button", on: { click: () => history.back() } }, "返回"));
+    el("a", { class: "btn ghost", href: backTo }, "返回"));
 }
 
 const ctx = () => ({ el, txt, scripture, hero, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer });
+let backTo = "#/";   // 設定頁的「返回」：回到進設定前的畫面（試玩頁內 history.back() 可能無效）
 async function route() {
   stopTimer(); document.documentElement.classList.remove("leader");
+  if (!/^#\/?settings$/.test(location.hash)) backTo = location.hash || "#/";
   try {
     if (!INDEX) INDEX = await getJSON("data/index.json");
     const h = location.hash.replace(/^#\/?/, "");
@@ -308,6 +311,8 @@ async function route() {
     if (h === "collection") return R.collectionPage(ctx());
     if (h === "cert") return R.certPage(ctx());
     if ((m = h.match(/^card\/(\d\d-\d\d)$/))) return R.cardPage(ctx(), m[1]);
+    if (h === "sample/card") return R.cardPage(ctx(), "01-09", true);
+    if (h === "sample/cert") return R.certPage(ctx(), true);
     if ((m = h.match(/^s\/(\d)$/))) return stagePage(Number(m[1]));
     if ((m = h.match(/^p\/(\d\d-\d\d)$/))) return levelPage(m[1]);
     return home();

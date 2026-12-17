@@ -69,6 +69,16 @@ with sync_playwright() as p:
         page.goto(BASE); page.get_by_text("開始闖關").click(); page.wait_for_selector(".stage")
         # 解鎖：一開始只有第 1 階段
         if page.locator("a.stage").count() != 1 or page.locator(".stage.locked").count() != 6: fails.append(f"{w}px 初始解鎖不對")
+        if page.locator(".gate.open").count() != 1 or page.locator(".gate.shut").count() != 6: fails.append(f"{w}px 地圖開放標示不對")
+        if page.evaluate("getComputedStyle(document.querySelector('.stage.locked')).opacity") != "1": fails.append(f"{w}px 未開放階段仍是淡色")
+        # 設定頁「返回」回到進設定前的畫面
+        page.goto(BASE + "#/settings"); page.get_by_role("link", name="返回").click(); page.wait_for_selector(".stage")
+        if "map" not in page.url: fails.append(f"{w}px 設定返回沒有回到地圖")
+        # 範例：書籤卡、證書（未取得也能看，不存檔）
+        go(page, "#/sample/card"); page.wait_for_selector(".bmimg", timeout=15000)
+        go(page, "#/sample/cert"); page.wait_for_selector(".cert"); page.fill("#certName", "範例")
+        if ls(page, "rewards")["cert"]["name"]: fails.append(f"{w}px 證書範例寫進存檔")
+        go(page, "#/map"); page.wait_for_selector(".stage")
         go(page, "#/s/2"); page.wait_for_timeout(300)
         if page.locator(".levels").count(): fails.append(f"{w}px 第 2 階段未解鎖卻能進入")
         # 第 1 階段各關正解全對（375 全部、其他寬 2 關）

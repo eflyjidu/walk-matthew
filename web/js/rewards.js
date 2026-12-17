@@ -146,6 +146,7 @@ export async function collectionPage(c) {
   const titles = INDEX.stages.filter(s => s.n in r.badges).map(s => s.title);
   view(null, el("h1", {}, "收藏"),
     el("p", { class: "sub" }, "闖關得到的書籤卡、徽章、稱號與證書都在這裡。進度存在這台裝置的瀏覽器裡。"),
+    el("div", { class: "row" }, el("a", { href: "#/sample/card", class: "btn" }, "看書籤卡範例"), el("a", { href: "#/sample/cert", class: "btn" }, "看證書範例")),
     section("金句書籤卡", `${Object.keys(r.cards).length}／108`,
       el("p", { class: "small" }, "第一次玩某一關就全部答對（三顆星），就得到該關的金句書籤卡。點一下可以看大圖、存到手機。"), ...cards),
     section("階段徽章與旅程稱號", `${titles.length}／7`,
@@ -185,15 +186,16 @@ function footprint() {
 }
 
 /** 書籤卡頁 #/card/03-05 */
-export async function cardPage(c, pid) {
+export async function cardPage(c, pid, sample = false) {
   const { view, INDEX, stage } = c;
   const n = Number(pid.slice(0, 2)); const s = INDEX.stages[n - 1];
-  if (!s || !hasCard("p" + pid)) return collectionPage(c);
+  if (!s || (!sample && !hasCard("p" + pid))) return collectionPage(c);
   const S = await stage(n); const lv = S.levels.find(l => l.id === "p" + pid);
   if (!lv || !lv.maxim) return collectionPage(c);
   const holder = el("div", { class: "bmbig" }, el("p", { class: "small center" }, "書籤卡產生中…"));
   const acts = el("div", { class: "row" });
-  view(n, el("p", { class: "kicker" }, `第 ${n} 階段・第 ${lv.n} 關`), el("h1", {}, `金句書籤卡・${lv.title}`), holder, acts,
+  view(n, sample ? el("p", { class: "samplenote" }, "範例：這是取得書籤卡後的樣子。第一次玩某一關就全部答對（三顆星），就會得到該關的書籤卡。") : null,
+    el("p", { class: "kicker" }, `第 ${n} 階段・第 ${lv.n} 關`), el("h1", {}, `金句書籤卡・${lv.title}`), holder, acts,
     el("p", { class: "small" }, "存圖方法：手機請長按上面的圖片，選「儲存影像」或「加入照片」；電腦可在圖片上按右鍵「另存圖片」。若「下載圖片」按鈕沒有反應（例如在預覽頁面中），請改用長按或右鍵。"),
     el("a", { href: "#/collection", class: "btn ghost" }, "回收藏"));
   const cv = await drawCard(lv, s);
@@ -211,16 +213,17 @@ export async function cardPage(c, pid) {
 }
 
 /** 完成證書 #/cert（列印版面；證書底圖未畫，先用紙紋與細框） */
-export function certPage(c) {
+export function certPage(c, sample = false) {
   const { view, INDEX } = c;
   sync(INDEX);
   const r = rw();
-  if (!r.cert.done) return collectionPage(c);
-  const nameIn = el("input", { id: "certName", type: "text", maxlength: 20, placeholder: "請填上名字", value: r.cert.name || "", "aria-label": "名字",
-    on: { input: e => { const o = rw(); o.cert.name = e.target.value; save("rewards", o); } } });
-  const dateIn = el("input", { id: "certDate", type: "date", value: r.cert.date || r.cert.done, "aria-label": "日期",
-    on: { change: e => { const o = rw(); o.cert.date = e.target.value; save("rewards", o); } } });
-  view(null,
+  if (!r.cert.done && !sample) return collectionPage(c);
+  const keep = (k, v) => { if (sample) return; const o = rw(); o.cert[k] = v; save("rewards", o); };   // 範例不存檔
+  const nameIn = el("input", { id: "certName", type: "text", maxlength: 20, placeholder: "請填上名字", value: sample ? "" : r.cert.name || "", "aria-label": "名字",
+    on: { input: e => keep("name", e.target.value) } });
+  const dateIn = el("input", { id: "certDate", type: "date", value: sample ? dayStr() : r.cert.date || r.cert.done, "aria-label": "日期",
+    on: { change: e => keep("date", e.target.value) } });
+  view(null, sample ? el("p", { class: "samplenote noprint" }, "範例：這是七個階段全部完成後得到的證書。完成後可以填上名字、日期並列印。") : null,
     el("div", { class: "cert", id: "cert" },
       el("p", { class: "certgame" }, GAME),
       el("h1", { class: "certtitle" }, "完成證書"),

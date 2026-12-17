@@ -35,7 +35,7 @@ h2 { font-size: 1.25rem; margin: 1.2rem 0 .6rem; }
 .row > * { flex: 1; }
 .stage { display: flex; align-items: center; gap: .8rem; text-decoration: none; }
 .stage .num { flex: 0 0 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; }
-.stage.locked { opacity: .5; }
+.stage.locked { opacity: 1; }
 .levels { list-style: none; padding: 0; margin: 0; }
 .levels a { display: flex; justify-content: space-between; align-items: center; gap: .6rem; text-decoration: none; }
 .stars { color: #d39b1c; letter-spacing: .1em; white-space: nowrap; }
@@ -281,3 +281,11 @@ a.btn:not(.ghost), a.stage, .levels a { text-decoration: none; }
   .cert input { outline: none !important; box-shadow: none !important; }
   .certdate input::-webkit-calendar-picker-indicator { display: none; }
 }
+
+/* 闖關地圖：每個階段前面標明 已開放／未開放／已完成（未開放不再淡化，BB 使用者要求） */
+.gate { display: inline-block; margin: 0 .45rem .15rem 0; padding: .05rem .55rem; border-radius: 3px; font: 700 .85rem/1.5 system-ui, sans-serif; vertical-align: .1em; }
+.gate.open { background: var(--gc); color: #fff; }
+.gate.done { background: var(--ok); color: #fff; }
+.gate.shut { background: transparent; color: var(--muted); border: 1.5px dashed var(--muted); }
+.stage.locked { cursor: not-allowed; }
+.samplenote { background: var(--scr); border-left: 4px solid var(--scrline); padding: .5rem .7rem; font-size: .95rem; }
