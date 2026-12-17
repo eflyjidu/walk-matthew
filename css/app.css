@@ -304,3 +304,307 @@ a.btn:not(.ghost), a.stage, .levels a { text-decoration: none; }
 .offline p { margin: .3rem 0; }
 .foot a { color: inherit; }
 @media print { .foot { display: none; } }
+
+/* ===== 版面 v0.2（BE；D-082 仿聖經學習遊戲 matthew 的版面、D-083 手繪介面素材；畫面設計規範 v0.2） ===== */
+:root { --serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif;
+  --ring: url(../img/ui/ring.png); --rule: url(../img/ui/rule.png); --wreath: url(../img/ui/wreath.png); }
+body { background: var(--paper) url(../img/ui/paper.webp) repeat; background-size: 512px; }
+main { max-width: 1040px; padding: 1rem 1.2rem 3rem; }
+/* 頁首：名稱＋小字；右邊 個人／帶領者 切換、通關、設定、關於、安裝（圓角小鈕） */
+.bar { padding: .55rem max(1rem, calc((100vw - 1040px) / 2 + 1.2rem)); flex-wrap: wrap; row-gap: .4rem; }
+.brand { display: flex; align-items: baseline; gap: .5rem; font-size: 1.2rem; }
+.brand small { font: 400 .72rem/1 "Noto Sans TC", sans-serif; color: var(--muted); }
+.bar .right { flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
+.mode { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 250, 240, .7); }
+.mode a { display: grid; place-items: center; min-height: 36px; padding: 0 .85rem; border-radius: 999px; text-decoration: none; color: var(--ink); font-size: .9rem; }
+.mode a[aria-current] { background: var(--accent); color: #fff; }
+.pass, .gear { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 999px;
+  background: rgba(255, 250, 240, .7); color: var(--ink); font-size: .9rem; text-decoration: none; }
+.pass img { width: 1.1rem; height: 1.1rem; }
+.gear:hover, .mode a:not([aria-current]):hover { background: rgba(255, 250, 240, 1); }
+@media (max-width: 560px) { .navabout { display: none; } .bar { padding: .45rem .7rem; } .pass, .gear { padding: 0 .6rem; min-height: 38px; } .mode a { padding: 0 .6rem; } }
+html.leader .mode a[aria-current] { background: var(--accent); }
+/* 手繪素材（CSS mask 填主色） */
+.rule { display: block; height: 11px; background: var(--cc, var(--accent)); -webkit-mask: var(--rule) center / 100% 100% no-repeat; mask: var(--rule) center / 100% 100% no-repeat; }
+.ring { position: relative; display: inline-grid; place-items: center; width: 2rem; height: 2rem; flex: none; font: 700 .95rem/1 var(--serif); color: var(--mc, var(--accent)); }
+.ring::before { content: ""; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; }
+/* 星星（手繪水彩） */
+.stars { display: inline-flex; gap: .1em; vertical-align: middle; }
+.stars span { display: inline-block; width: 1.25em; height: 1.25em; background: url(../img/ui/star-full.webp) center / contain no-repeat; }
+.stars span.off { background-image: url(../img/ui/star-empty.webp); }
+.big .stars span { width: 1.6em; height: 1.6em; }
+/* 花環徽章：封面圓圖＋花環框（主色）；未完成的灰階 */
+.wmedal { position: relative; display: inline-block; flex: none; width: 92px; height: 92px; }
+.wmedal img { position: absolute; inset: 17%; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; }
+.wmedal::after { content: ""; position: absolute; inset: 0; background: var(--mc); -webkit-mask: var(--wreath) center / contain no-repeat; mask: var(--wreath) center / contain no-repeat; }
+/* 首頁 */
+.hero.home { height: 260px; margin-bottom: .4rem; }
+.hero.home img { object-position: 50% 62%; }
+@media (min-width: 720px) { .hero.home { height: 380px; margin: 0 -1.2rem .4rem; } }
+h1.title { font-size: clamp(1.9rem, 6vw, 2.9rem); line-height: 1.15; color: #7A4E2D; margin: .2rem 0 .4rem; }
+.hcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: .8rem; margin: 1rem 0 .4rem; }
+.hcard { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 1.5rem 1.1rem 1rem; background: rgba(255, 250, 240, .62);
+  border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--ink); min-height: 150px; }
+.hcard:hover { background: rgba(255, 250, 240, .92); }
+.hcard:focus-visible, .stage:focus-visible, .journey a:focus-visible { outline: 3px solid #e7a16f; outline-offset: 2px; }
+.hcard .rule { position: absolute; left: .8rem; right: .8rem; top: .35rem; }
+.hcard b { font: 700 1.45rem/1.3 var(--serif); }
+.hcard .desc { color: var(--muted); font-size: .95rem; line-height: 1.6; flex: 1; }
+.hcard .chip { align-self: flex-start; padding: .05rem .6rem; border-radius: 999px; background: rgba(122, 78, 45, .1); font-size: .82rem; font-weight: 700; }
+.collstrip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; padding: .7rem 1rem; margin: .8rem 0; border: 1px solid var(--line); border-radius: 6px;
+  background: rgba(255, 250, 240, .45); text-decoration: none; color: var(--ink); }
+.collstrip b { font: 700 1.1rem var(--serif); }
+.collstrip span { display: inline-flex; align-items: center; gap: .3rem; font-size: .92rem; }
+.collstrip img { width: 1.1rem; height: 1.1rem; }
+.collstrip .go { margin-left: auto; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+.trip h2 { margin-top: 1.4rem; }
+.journey { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: .8rem .5rem; margin: 0; }
+.journey a { display: flex; flex-direction: column; align-items: center; gap: .3rem; text-decoration: none; color: var(--ink); text-align: center; }
+.journey b { font: 700 .9rem/1.3 "Noto Sans TC", sans-serif; color: var(--mc); }
+.journey .meter { width: 100%; margin: 0; }
+.journey .wmedal:not(.got) img, .stage .wmedal:not(.got) img { filter: saturate(.75); }
+/* 闖關地圖：多欄格子 */
+.stagegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .7rem; margin: .6rem 0 1rem; }
+.stagegrid .stage { display: flex; align-items: center; gap: .8rem; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 6px; background: rgba(255, 250, 240, .62); color: var(--ink); }
+.stagegrid a.stage:hover { background: rgba(255, 250, 240, .92); }
+.stagegrid .wmedal { width: 84px; height: 84px; }
+.stagegrid .grow { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.sname { display: flex; align-items: center; gap: .4rem; }
+.sname .ring { width: 1.7rem; height: 1.7rem; font-size: .85rem; }
+.sname b { font-size: 1.08rem; }
+.gaterow { display: flex; align-items: center; gap: .5rem; }
+.gaterow .meter { flex: 1; margin: 0; }
+.gaterow .gate { margin: 0; }
+/* 選項：手繪編號圈（主色）；答對答錯換成水彩勾叉 */
+.answers > .btn:not(.primary)::before { border: 0; border-radius: 0; background: none; color: var(--accent); width: 2.1rem; height: 2.1rem; font: 700 .95rem/1 var(--serif); }
+.answers > .btn:not(.primary)::after { content: ""; position: absolute; left: .3rem; top: 50%; width: 2.1rem; height: 2.1rem; transform: translateY(-50%);
+  background: var(--accent); -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; pointer-events: none; }
+.answers > .btn.ok::before, .answers > .btn.bad::before { content: ""; background: url(../img/ui/check.webp) center / contain no-repeat; color: transparent; }
+.answers > .btn.bad::before { background-image: url(../img/ui/cross.webp); }
+.answers > .btn.ok::after, .answers > .btn.bad::after, .answers[data-type="4"] > .btn:not(.primary)::after { content: none; }
+.spark { color: transparent; width: 2.6rem; height: 2.6rem; background: url(../img/ui/check.webp) center / contain no-repeat; }
+/* 完成證書：手繪證書底圖（A4 橫式） */
+.cert { position: relative; border: 0; outline: 0; background: #FBF6EC url(../img/ui/cert-bg.webp) center / cover no-repeat; aspect-ratio: 297 / 210;
+  padding: 9% 15% 6%; display: flex; flex-direction: column; justify-content: center; container-type: inline-size; }
+.cert .certtitle { font-size: clamp(1.6rem, 5cqi, 2.6rem); margin: .2rem 0 .6rem; }
+.cert .certbody { font-size: clamp(.8rem, 1.9cqi, 1.1rem); margin: .2rem 0; }
+.cert .certfinal { font-size: clamp(1.3rem, 4cqi, 2.2rem); margin: .2rem 0 .5rem; }
+.cert .certname input { font-size: clamp(1.1rem, 3.2cqi, 1.8rem); }
+.certstages { gap: .3rem .5rem; flex-wrap: nowrap; margin-bottom: .5rem; }
+.certstages li { font-size: clamp(.55rem, 1.25cqi, .8rem); min-width: 0; }
+@media (max-width: 640px) { .cert { aspect-ratio: auto; padding: 2.2rem 1rem 1.6rem; background-size: 160% auto; } .certstages { flex-wrap: wrap; } }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  .cert { width: 297mm; height: 210mm; aspect-ratio: auto; min-height: 0; padding: 22mm 46mm 14mm; background-size: cover; }
+  .cert .certtitle { font-size: 26pt; } .cert .certbody { font-size: 12pt; } .cert .certfinal { font-size: 22pt; } .cert .certname input { font-size: 18pt; }
+  .certstages li { font-size: 8pt; }
+}
+/* 階段徽章（收藏、證書、得獎畫面）：圓框改成花環 */
+.medal { border: 0; padding: 0; background: none; width: 92px; height: 92px; }
+.medal img { position: absolute; inset: 17%; width: 66%; height: 66%; }
+.medal::after { content: ""; position: absolute; inset: 0; background: var(--mc); -webkit-mask: var(--wreath) center / contain no-repeat; mask: var(--wreath) center / contain no-repeat; }
+.medal.off::after { background: #C9BBA5; }
+.medal .mnum { z-index: 1; right: 0; bottom: 0; }
+.medal.sm { width: 58px; height: 58px; border: 0; padding: 0; }
+.medal.lg { width: 132px; height: 132px; }
+/* 頁尾分隔：手繪筆觸 */
+.foot::before { content: ""; display: block; width: min(80%, 480px); height: 9px; margin: 0 auto .6rem; background: #B99666; -webkit-mask: var(--rule) center / 100% 100% no-repeat; mask: var(--rule) center / 100% 100% no-repeat; }
+[hidden] { display: none !important; }
+h1.title span { display: inline-block; }
+.stagegrid .sname b { font-size: 1.15rem; }
+@media (max-width: 560px) {
+  .bar { flex-wrap: wrap; }
+  .bar .right { width: 100%; flex-wrap: nowrap; justify-content: space-between; }
+  .pass .pw { display: none; }
+  h1.title { font-size: clamp(1.6rem, 8vw, 2.2rem); }
+}
+
+/* ===== 帶領者模式 v0.2（D-084：比照個人模式的紙片卡、手繪筆觸、膠囊選項、花環徽章） ===== */
+.ldgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: .8rem; margin: .8rem 0; }
+.ldcard { position: relative; padding: 1.4rem 1.1rem 1rem; background: rgba(255, 250, 240, .62); border: 1px solid var(--line); border-radius: 6px; }
+.ldcard:first-child { grid-column: 1 / -1; }
+.ldcard .rule { position: absolute; left: .8rem; right: .8rem; top: .35rem; }
+.ldcard h2 { margin: .1rem 0 .3rem; font-size: 1.3rem; }
+.ldcard .small { margin: 0 0 .5rem; }
+.ldcard .sel { margin-top: .7rem; }
+.pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+.pill { position: relative; display: inline-grid; place-items: center; min-height: 48px; min-width: 4.2rem; padding: 0 1rem; border: 1.5px solid var(--line); border-radius: 999px;
+  background: rgba(255, 250, 240, .8); cursor: pointer; font-size: 1rem; }
+.pill input, .ldstage input { position: absolute; opacity: 0; pointer-events: none; }
+.pill.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.pill:focus-within, .ldstage:focus-within { outline: 3px solid #e7a16f; outline-offset: 2px; }
+.pill:not(.on):hover { border-color: var(--accent); }
+.ldstages { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .4rem; margin-top: .8rem; }
+.ldstage { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .4rem .2rem; border-radius: 6px; cursor: pointer;
+  border: 1.5px solid transparent; font-size: .88rem; font-weight: 700; color: var(--mc); text-align: center; }
+.ldstage .wmedal { width: 78px; height: 78px; }
+.ldstage:not(.on) .wmedal img { filter: saturate(.6) opacity(.75); }
+.ldstage.on { border-color: var(--mc); background: color-mix(in srgb, var(--mc) 9%, transparent); }
+.ldstart { max-width: 520px; margin: .8rem auto; }
+/* 計分板 */
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: .5rem; margin: .6rem 0; }
+.board .chip { position: relative; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: 1rem .5rem .5rem; border: 1px solid var(--line); border-radius: 6px;
+  background: rgba(255, 250, 240, .62); text-align: center; }
+.board .chip .rule { position: absolute; left: .5rem; right: .5rem; top: .25rem; height: 8px; background: var(--line); }
+.board .chip.cur { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, rgba(255, 250, 240, .8)); }
+.board .chip.cur .rule { background: var(--accent); }
+.board .chip .ring { width: 1.8rem; height: 1.8rem; font-size: .85rem; }
+.board .chip b { font: 700 .95rem var(--serif); }
+.board .pts { font: 900 1.6rem/1.1 var(--serif); color: var(--accent); }
+.board .pts small { font-size: .8rem; color: var(--muted); font-weight: 400; }
+.turn { font-family: var(--serif); font-size: 1.3rem; }
+.turn b { color: var(--accent); }
+.clock { border: 1.5px solid var(--accent); border-radius: 999px; padding: .1rem .9rem; color: var(--accent); background: rgba(255, 250, 240, .8); }
+.ldbtns { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin-top: 1.2rem; }
+.ldbtns .btn { width: auto; flex: 0 1 auto; min-height: 48px; margin: 0; padding: 0 1.2rem; border-radius: 999px; border: 1.5px solid var(--line); background: rgba(255, 250, 240, .8);
+  color: var(--ink); text-decoration: none; font-size: .95rem; text-align: center; }
+.ldbtns .btn:hover:not(:disabled) { border-color: var(--accent); }
+.ldbtns .passbtn { border-style: dashed; color: var(--muted); }
+/* 公布表 */
+.ldtable { background: rgba(255, 250, 240, .62); border: 1px solid var(--line); border-radius: 6px; border-collapse: separate; border-spacing: 0; }
+.ldtable th { font: 700 .9rem var(--serif); color: var(--muted); }
+.ldtable td { font-size: 1.02rem; }
+.ldtable .mark img { width: 1.6rem; height: 1.6rem; vertical-align: middle; }
+.ldtable tr.ok .mark { color: var(--ok); }
+/* 總分 */
+.ldwin { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin: .4rem 0; }
+.winner { display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+.winner .wmedal { width: 128px; height: 128px; }
+.winner .wnum { position: absolute; inset: 17%; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--mc) 12%, #FBF6EC);
+  font: 900 2.6rem var(--serif); color: var(--mc); }
+.winner b { font: 700 1.3rem var(--serif); }
+.totals { list-style: none; counter-reset: rk; padding: 0; max-width: 520px; margin: .8rem auto; }
+.totals li { counter-increment: rk; position: relative; display: block; padding: .7rem .8rem .7rem 3.4rem; margin: .4rem 0;
+  border: 1px solid var(--line); border-radius: 6px; background: rgba(255, 250, 240, .62); font-size: 1.15rem; }
+.totals li::before { content: counter(rk); position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; display: grid; place-items: center;
+  font: 700 .95rem var(--serif); color: var(--accent); }
+.totals li::after { content: ""; position: absolute; left: .8rem; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; background: var(--accent);
+  -webkit-mask: var(--ring) center / contain no-repeat; mask: var(--ring) center / contain no-repeat; }
+.totals li.top { border-color: var(--accent); }
+.totals li b { font-family: var(--serif); }
+@media (min-width: 900px) {
+  html.leader .board .pts { font-size: 2.2rem; }
+  html.leader .board .chip b { font-size: 1.15rem; }
+  html.leader .ldbtns .btn { font-size: 1.05rem; min-height: 56px; }
+  html.leader .turn { font-size: 1.8rem; }
+}
+@media (max-width: 560px) {
+  .board { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: .35rem; }
+  .board .chip { padding: .8rem .3rem .4rem; }
+  .board .pts { font-size: 1.35rem; }
+  .ldstages { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .ldstage .wmedal { width: 66px; height: 66px; }
+}
+
+/* ===== BE6（D-085）：模式小字、放棄、開始與返回同一列、階段頁格子 ===== */
+.brand small { white-space: nowrap; color: var(--accent); font-weight: 700; }
+.actrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: .7rem; max-width: 640px; margin: 1rem auto .4rem; }
+.actrow .btn { margin: 0; min-height: 56px; display: grid; place-items: center; text-align: center; }
+.actrow .btn:not(.primary) { background: rgba(255, 250, 240, .7); }
+.metar { display: inline-flex; align-items: center; gap: .5rem; }
+.giveup { font: inherit; font-size: .9rem; min-height: 36px; padding: 0 .8rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 250, 240, .8);
+  color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.giveup.armed { border-color: var(--bad); color: #fff; background: var(--bad); text-decoration: none; font-weight: 700; }
+.meta { align-items: center; gap: .5rem; }
+.stagetop { display: flex; align-items: center; gap: 1rem; margin: .2rem 0 .8rem; }
+.stagetop .wmedal { width: 110px; height: 110px; }
+.stagetop > div { flex: 1; min-width: 0; }
+.stagetop h1.title { color: var(--accent); margin: .1rem 0 .2rem; }
+.stagetop .sub { margin: 0 0 .4rem; }
+.stagetop .gaterow .meter { max-width: 320px; }
+.lvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .6rem; }
+.lvgrid li { border: 0; }
+.lvgrid .lvcard { position: relative; display: flex; align-items: center; gap: .7rem; padding: 1rem .8rem .7rem; border: 1px solid var(--line); border-radius: 6px;
+  background: rgba(255, 250, 240, .62); color: var(--ink); text-decoration: none; }
+.lvgrid .lvcard:hover { background: rgba(255, 250, 240, .92); }
+.lvgrid .lvcard .rule { position: absolute; left: .6rem; right: .6rem; top: .25rem; height: 8px; background: var(--line); }
+.lvgrid .cleared .lvcard .rule { background: var(--accent); }
+.lvgrid .grow { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.lvgrid .sname b { font-size: 1.05rem; line-height: 1.35; }
+.lvgrid .sname .ring { width: 1.7rem; height: 1.7rem; font-size: .8rem; }
+.lvgrid .stars { font-size: .85rem; flex: none; }
+@media (max-width: 560px) { .stagetop .wmedal { width: 84px; height: 84px; } .stagetop h1.title { font-size: 1.8rem; } }
+.giveup, .meta .tag { white-space: nowrap; }
+.metar { flex: none; }
+.actrow { grid-template-columns: auto minmax(0, 1fr); }
+.actrow .btn:not(.primary) { padding: 0 1.4rem; white-space: nowrap; }
+@media (min-width: 640px) { .ldgrid.two { grid-template-columns: 1fr 1fr; } }
+.actrow .btn.primary { padding: 0 .7rem; }
+
+/* ===== BE7（D-086）：按鈕對比調和、「放棄」與「下一題」仿聖經學習遊戲 matthew ===== */
+/* 開始／返回同一列：一樣大小的膠囊；主要鈕主色實心＋下緣深一階，返回鈕紙色底＋主色字與淡框（不再一大一小、一深一淡） */
+.actrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 540px; gap: .8rem; }
+.actrow .btn, .nextbtn { min-height: 52px; border-radius: 999px; font: 700 1.05rem var(--serif); letter-spacing: .04em; padding: 0 1.4rem; white-space: nowrap; }
+.actrow .btn.primary, .nextbtn { border: 0; background: var(--accent); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 68%, #000); }
+.actrow .btn:not(.primary) { border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); background: rgba(255, 252, 246, .92); color: var(--accent);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
+.actrow .btn:active, .nextbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 68%, #000); }
+.actrow .btn:hover:not(:disabled), .nextbtn:hover { filter: brightness(1.06); }
+@media (max-width: 420px) { .actrow .btn { font-size: .95rem; padding: 0 .8rem; } }
+/* 下一題：靠右的膠囊（不再滿版） */
+.nextbtn { display: block; width: auto; min-width: 8.5rem; margin: 1rem 0 .2rem auto; text-align: center; }
+/* 放棄：底線字；按了變成「放棄這一局？ 放棄（紅）繼續」 */
+.giveup { display: inline-flex; align-items: baseline; gap: .7rem; border: 0; background: none; padding: 0; min-height: 0; text-decoration: none; }
+.giveup .gq { color: var(--muted); }
+.glink { font: inherit; font-size: .95rem; background: none; border: 0; padding: .3rem 0; min-height: 36px; color: var(--muted); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.glink.bad { color: var(--bad); font-weight: 700; }
+.glink:hover { color: var(--ink); } .glink.bad:hover { color: var(--bad); filter: brightness(.85); }
+.meta { flex-wrap: wrap; } .metar { margin-left: auto; }
+
+/* ===== BE8（D-087）：選關格子取代下拉選單；「通關」改成文字標示 ===== */
+.lvpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: .4rem; margin-top: .8rem; }
+.lvopt { position: relative; display: flex; align-items: center; gap: .45rem; padding: .35rem .6rem .35rem .35rem; border: 1.5px solid var(--line); border-radius: 999px;
+  background: rgba(255, 252, 246, .85); cursor: pointer; min-height: 52px; }
+.lvopt input { position: absolute; opacity: 0; pointer-events: none; }
+.lvopt .dot.sm { width: 40px; height: 40px; }
+.lvopt .ring { width: 1.6rem; height: 1.6rem; font-size: .8rem; color: var(--mc); }
+.lvopt .lvname { font-size: .95rem; line-height: 1.3; }
+.lvopt:hover { border-color: var(--mc); }
+.lvopt.on { border-color: var(--mc); background: color-mix(in srgb, var(--mc) 12%, #FFFCF6); font-weight: 700; box-shadow: inset 0 0 0 1px var(--mc); }
+.lvopt:focus-within { outline: 3px solid #e7a16f; outline-offset: 2px; }
+.ldgrid.one { grid-template-columns: minmax(0, 1fr); }
+.passnote { display: flex; align-items: center; justify-content: center; gap: .35rem; margin: .4rem 0 0; color: var(--muted); font-size: .92rem; text-align: center; }
+.passnote img { width: 1.1rem; height: 1.1rem; flex: none; }
+.subopt { display: flex; flex-direction: column; gap: .35rem; margin-top: .9rem; padding-top: .7rem; border-top: 1px dashed var(--line); }
+.pills.sm .pill { min-height: 40px; font-size: .9rem; padding: 0 .8rem; }
+/* 作答中的「用通關免答」：文字標示（底線字＋小星），不再是大虛線框 */
+.btn.passbtn, .ldbtns .btn.passbtn { display: inline-flex; align-items: center; gap: .3rem; width: auto; min-height: 44px; margin: .8rem 0 0; padding: 0;
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: .95rem; text-align: left;
+  text-decoration: underline; text-underline-offset: 4px; }
+.btn.passbtn::before { content: ""; width: 1.05rem; height: 1.05rem; background: url(../img/ui/star-full.webp) center / contain no-repeat; }
+.btn.passbtn:hover:not(:disabled) { color: var(--ink); }
+.btn.passbtn:disabled { opacity: .45; text-decoration: none; }
+.ldbtns .btn.passbtn { padding: 0 .4rem; }
+
+/* ===== BE9（D-088）：結算頁按鈕列同「開始／回首頁」；「確定」同「回首頁」 ===== */
+.actrow a.btn { text-decoration: none; }
+.btn.primary.okbtn { display: grid; place-items: center; width: min(100%, 260px); min-height: 52px; margin: 1rem auto .2rem; padding: 0 1.4rem; border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); background: rgba(255, 252, 246, .92); color: var(--accent);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); font: 700 1.05rem var(--serif); letter-spacing: .04em; text-align: center; }
+.answers > .btn.primary.okbtn { margin-top: 1rem; }
+.btn.primary.okbtn:hover:not(:disabled) { filter: brightness(1.04); border-color: var(--accent); }
+.btn.primary.okbtn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
+.btn.primary.okbtn:disabled { opacity: .45; box-shadow: none; }
+
+/* ===== BF2：段落圖不再裁成細長條（D-089） ===== */
+/* 手機、平板：圖在上，2:1、偏上裁切（保住人臉）；桌機：左邊整張 4:3、右邊題目或經文 */
+.split .hero.short, html.leader .split .hero.short { height: auto; aspect-ratio: 2 / 1; }
+.split .hero.short img { object-position: 50% 30%; }
+@media (min-width: 900px) {
+  .split { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 0 2rem; align-items: start; }
+  .split .hero.short, html.leader .split .hero.short { aspect-ratio: 4 / 3; margin: .8rem 0 0; position: sticky; top: 5.2rem; }
+  .split .hero.short img { object-position: 50% 50%;
+    -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .split .hero.short figcaption { right: .8rem; top: .8rem; }
+  .splitmain { min-width: 0; padding-top: .6rem; }
+}
+/* 階段頁：封面＋階段資訊左右排，關卡格子在下方全寬（D-089） */
+.split .hero.short.cover { height: auto; }
+@media (min-width: 900px) {
+  .split .hero.short.cover { position: relative; top: auto; }
+  .split:has(.hero.cover) { align-items: center; }
+  .split .splitmain .stagetop { margin-top: .4rem; }
+  .split + .lvgrid { margin-top: 1.2rem; }
+}

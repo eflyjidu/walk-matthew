@@ -148,7 +148,7 @@ export async function collectionPage(c) {
   const titles = INDEX.stages.filter(s => s.n in r.badges).map(s => s.title);
   view(null, el("h1", {}, "收藏"),
     el("p", { class: "sub" }, "闖關得到的書籤卡、徽章、稱號與證書都在這裡。進度存在這台裝置的瀏覽器裡。"),
-    el("div", { class: "row" }, el("a", { href: "#/sample/card", class: "btn" }, "看書籤卡範例"), el("a", { href: "#/sample/cert", class: "btn" }, "看證書範例")),
+    el("div", { class: "actrow" }, el("a", { href: "#/sample/card", class: "btn" }, "看書籤卡範例"), el("a", { href: "#/sample/cert", class: "btn" }, "看證書範例")),
     section("金句書籤卡", `${Object.keys(r.cards).length}／108`,
       el("p", { class: "small" }, "第一次玩某一關就全部答對（三顆星），就得到該關的金句書籤卡。點一下可以看大圖、存到手機。"), ...cards),
     section("階段徽章與旅程稱號", `${titles.length}／7`,
@@ -237,8 +237,8 @@ export function certPage(c, sample = false) {
       el("div", { class: "certdate" }, el("span", {}, "日期"), dateIn)),
     el("div", { class: "noprint" },
       el("p", { class: "small" }, "填好名字和日期後按「列印」，可以印在紙上，或在列印視窗選「另存為 PDF」。"),
-      el("div", { class: "row" }, el("button", { class: "btn primary", type: "button", on: { click: () => { if (!sample) track("cert/print"); window.print(); } } }, "列印"),
-        el("a", { href: "#/collection", class: "btn" }, "回收藏"))));
+      el("div", { class: "actrow" }, el("a", { href: "#/collection", class: "btn" }, "回收藏"),
+        el("button", { class: "btn primary", type: "button", on: { click: () => { if (!sample) track("cert/print"); window.print(); } } }, "列印"))));
 }
 
 /** 結算頁的獎勵提示（闖關）：回傳要放進結算頁的元素清單。 */
