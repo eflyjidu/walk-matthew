@@ -1,6 +1,8 @@
-// PWA：註冊 Service Worker、安裝到主畫面、大圖離線（架構提案 §8；D-065②）
+// PWA：註冊 Service Worker、安裝到主畫面、大圖離線（架構提案 §8；D-065②，D-079 改為安裝後自動下載全部大圖）
 // 只在正式網址與本機測試（127.0.0.1、localhost）註冊；claude.ai 試玩頁不啟用離線。
-import { HOST } from "./site.js";
+// D-079：不再有「下載全部圖片」按鈕。安裝到主畫面（appinstalled）或以已安裝的 App 開啟時，自動把 115 張大圖存齊；
+// 沒安裝時照舊「看過才存」。有沒下載成功的，下次以 App 開啟時自動補。
+import { HOST, track } from "./site.js";
 export const SW_ON = "serviceWorker" in navigator && [HOST, "127.0.0.1", "localhost"].includes(location.hostname);
 let deferred = null;   // beforeinstallprompt（Chrome、Edge、Android）
 const listeners = new Set();
@@ -10,8 +12,53 @@ const emit = () => listeners.forEach(f => { try { f(); } catch (e) { /* 略過 *
 export function init() {
   if (!SW_ON) return;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; emit(); });
-  window.addEventListener("appinstalled", () => { deferred = null; emit(); });
+  window.addEventListener("appinstalled", () => { deferred = null; emit(); autoDownload("install"); });
   navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => { /* 不支援或被擋：照常線上玩 */ });
+}
+
+// 自動下載全部大圖（D-079）
+let imageNames = [];
+let pending = null;
+/** 圖名清單載入後呼叫；以已安裝的 App 開啟（或安裝事件先到）時開始自動下載 */
+export function setImageNames(names) {
+  imageNames = names.slice();
+  if (pending) autoDownload(pending); else if (installed()) autoDownload("launch");
+}
+let auto = null;          // 進行中的 Promise
+let prog = null;          // { done, total, failed, running }
+export function autoProgress() { return prog; }
+function controller() {
+  if (navigator.serviceWorker.controller) return Promise.resolve();
+  return new Promise(res => navigator.serviceWorker.addEventListener("controllerchange", () => res(), { once: true }));
+}
+export function autoDownload(why) {
+  if (!SW_ON || auto) return auto;
+  if (!imageNames.length) { pending = why; return null; }
+  pending = null;
+  auto = (async () => {
+    try {
+      await controller();
+      const s = await status();
+      if (s.img >= imageNames.length) { prog = { done: imageNames.length, total: imageNames.length, failed: 0, running: false }; emit(); return; }
+      const have = await cachedNames();
+      const todo = imageNames.filter(n => !have.has(n));
+      const base = imageNames.length - todo.length;
+      prog = { done: base, total: imageNames.length, failed: 0, running: true }; emit();
+      track("offline/auto-" + why);
+      const r = await downloadAll(todo, d => { prog = { ...prog, done: base + d }; emit(); });
+      prog = { done: base + r.done - r.failed, total: imageNames.length, failed: r.failed, running: false }; emit();
+    } catch (e) { prog = prog ? { ...prog, running: false } : null; emit(); }
+    finally { auto = null; }
+  })();
+  return auto;
+}
+async function cachedNames() {
+  const out = new Set();
+  try {
+    const ik = (await caches.keys()).find(k => k.startsWith("wm-img-"));
+    if (ik) for (const r of await (await caches.open(ik)).keys()) { const m = /\/img\/full\/([^/]+)\.webp$/.exec(new URL(r.url).pathname); if (m) out.add(decodeURIComponent(m[1])); }
+  } catch (e) { /* 略過 */ }
+  return out;
 }
 export function installed() { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; }
 export function canPrompt() { return !!deferred; }
@@ -35,9 +82,9 @@ export async function status() {
     return { ready, img };
   } catch (e) { return { ready: false, img: 0 }; }
 }
-/** 下載全部大圖（經 Service Worker 存進 wm-img-）；names = 圖名清單；onProgress(done, total) */
+/** 下載大圖（經 Service Worker 存進 wm-img-）；names = 圖名清單；onProgress(done, total)；由 autoDownload 呼叫 */
 export async function downloadAll(names, onProgress) {
-  if (!navigator.serviceWorker || !navigator.serviceWorker.controller) throw new Error("離線功能尚未就緒，請重新整理頁面後再試。");
+  if (!navigator.serviceWorker || !navigator.serviceWorker.controller) throw new Error("離線功能尚未就緒");
   let done = 0, failed = 0; const queue = names.slice();
   async function worker() {
     while (queue.length) {

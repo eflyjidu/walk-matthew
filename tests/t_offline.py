@@ -3,7 +3,7 @@
 1. 範圍 /walk-matthew/；預快取（程式、資料、全部縮圖）；大圖一開始沒有存
 2. 看過的大圖自動存起來
 3. 離線：重新開啟首頁、進關卡、玩完一局；沒看過的大圖取不到但畫面不壞
-4. 「下載全部圖片供離線使用」：115 張存齊
+4. 沒有下載按鈕；首頁安裝卡；安裝（appinstalled）後自動存齊 115 張（D-079）
 5. 新版 Service Worker：只刪 wm- 開頭的舊快取；同網域其他遊戲的快取（mt-、ac-、zk-）與存檔（mt-、ac-）不受影響
 6. manifest 與圖示"""
 import json, os, re, shutil, sys, tempfile
@@ -72,13 +72,22 @@ with sync_playwright() as p:
     ok(page.evaluate("JSON.parse(localStorage.getItem('wm-progress')).levels['p01-03'].plays") == 1, "離線：進度照常存檔")
     page.goto(BASE + "index.html#/about"); page.wait_for_selector(".about"); ok(True, "離線：以 index.html 開啟關於頁")
     ctx.set_offline(False)
-    # 4. 下載全部圖片
-    go(page, "#/settings"); page.wait_for_selector("#dlAll:not([disabled])")
+    # 4. D-079：沒有「下載全部」按鈕；安裝（appinstalled）後自動存齊全部大圖
+    go(page, "#/settings"); page.wait_for_selector("#imgCount")
     ok("已存 1／115" in page.locator("#imgCount").inner_text() or "已存 2／115" in page.locator("#imgCount").inner_text(), "設定：顯示已存大圖張數")
-    page.locator("#dlAll").click()
-    page.wait_for_function("document.querySelector('#imgCount') && /已存 115／115/.test(document.querySelector('#imgCount').textContent)", timeout=120000)
-    ok(img_count(page) == 115, "下載全部圖片：115 張存齊")
-    ok(page.locator("#dlAll").is_disabled() and "都已存好" in page.locator("#dlAll").inner_text(), "下載完按鈕改為「全部圖片都已存好」")
+    ok(page.locator("#dlAll").count() == 0, "設定：沒有「下載全部圖片」按鈕（D-079）")
+    ok(page.locator("#installHow, #installBtn").count() == 1, "設定：有安裝方式")
+    go(page, "#/"); page.wait_for_selector("#homeInstall")
+    ok("安裝到主畫面" in page.locator("#homeInstall").inner_text() and page.locator("#homeInstall #installHow, #homeInstall #installBtn").count() == 1, "首頁：有安裝卡與安裝方式")
+    page.wait_for_timeout(1500)
+    ok(img_count(page) <= 2, "沒安裝時不自動下載全部大圖")
+    page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
+    for _ in range(240):
+        if img_count(page) >= 115: break
+        page.wait_for_timeout(500)
+    ok(img_count(page) == 115, "安裝後自動下載：115 張存齊")
+    go(page, "#/settings"); page.wait_for_function("(() => { const e = document.querySelector('#imgCount'); return !!e && /已存 115／115/.test(e.textContent); })()")
+    ok("全部圖片都已存好" in page.locator("#dlMsg").inner_text(), "設定：顯示「全部圖片都已存好」")
     ctx.set_offline(True)
     go(page, "#/p/01-07"); page.wait_for_function("document.querySelector('.hero img') && document.querySelector('.hero img').complete")
     ok(img_ok(page, ".hero img"), "離線：下載後沒看過的大圖也能顯示")
@@ -104,6 +113,19 @@ with sync_playwright() as p:
     ok(m["id"] == m["start_url"] == m["scope"] == "./" and m["display"] == "standalone", "manifest：id、start_url、scope ./、standalone")
     st = page.evaluate("Promise.all(%s.map(u => fetch(u).then(r => r.status)))" % json.dumps([i["src"] for i in m["icons"]]))
     ok(all(s == 200 for s in st), "manifest：圖示都取得到")
+    # 7. D-079：以已安裝的 App 開啟（新裝置、iPhone 主畫面）→ 開啟時自動存齊全部大圖
+    ctx2 = b.new_context(viewport={"width": 375, "height": 740})
+    ctx2.route(re.compile(r"https://fonts\.g"), lambda r: r.abort())
+    ctx2.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true })")
+    p2 = ctx2.new_page(); p2.on("pageerror", lambda e: errors.append(str(e)))
+    p2.goto(BASE); p2.wait_for_selector("h1.title")
+    for _ in range(240):
+        if img_count(p2) >= 115: break
+        p2.wait_for_timeout(500)
+    ok(img_count(p2) == 115, "以已安裝的 App 開啟：自動存齊 115 張")
+    go(p2, "#/"); p2.wait_for_selector("h1.title"); p2.wait_for_timeout(500)
+    ok(p2.locator("#homeInstall:not([hidden])").count() == 0, "已安裝且圖片存齊：首頁不顯示安裝卡")
+    ctx2.close()
     b.close()
 shutil.rmtree(tmp, ignore_errors=True)
 print("\n".join(errors))
