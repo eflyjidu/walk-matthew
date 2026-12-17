@@ -66,6 +66,7 @@ function home() {
       el("p", {}, "每關 5 題，答對 4 題就過關。答錯不扣分；遇到不會的題目，可以用「通關」免答。"),
       el("p", { class: "small" }, "第一次玩有 3 次通關；一局全靠自己答對，就多送 1 次（最多 9 次）。")),
     link("#/map", "btn primary", "開始闖關"),
+    homeInstall(),
     link("#/free", "btn", el("b", {}, "自由行"), el("br"), el("span", { class: "small" }, "不必解鎖，任選一關、一個階段或全書，題數 5／8／10")),
     link("#/wrong", "btn", el("b", {}, `錯題本（${nw} 題）`), el("br"), el("span", { class: "small" }, "看答錯過的題目，再練一次")),
     link("#/leader", "btn", el("b", {}, "帶領者模式"), el("br"), el("span", { class: "small" }, "投影給小組一起玩，1～6 組輪流作答")),
@@ -310,35 +311,56 @@ function settings() {
     el("a", { class: "btn ghost", href: backTo }, "返回"));
 }
 
-// 離線使用與安裝（架構提案 §8；D-065②：大圖看過才存，另可一次下載全部）
+// 離線使用與安裝（架構提案 §8；D-079：不設下載按鈕，安裝到主畫面後自動存齊全部大圖）
 function allImageNames() { return [...INDEX.stages.map(s => s.cover), ...INDEX.stages.flatMap(s => s.levels.map(l => l.id))]; }
+const IMG_MB = "約 20 MB";
+// 安裝方式：可直接安裝 → 按鈕；iPhone → 說明；其他 → 瀏覽器選單說明；已安裝 → null
+function installPart(redraw) {
+  if (!PWA.SW_ON || PWA.installed()) return null;
+  if (PWA.canPrompt()) return el("button", { class: "btn primary", type: "button", id: "installBtn", on: { click: async () => { if (await PWA.promptInstall()) track("app/install"); if (redraw) redraw(); } } }, "安裝到主畫面");
+  if (PWA.isIOS()) return el("p", { class: "small", id: "installHow" }, "iPhone、iPad：請用 Safari 打開本頁，按下方「分享」按鈕（方框加向上箭頭），再選「加入主畫面」。");
+  return el("p", { class: "small", id: "installHow" }, "請按瀏覽器右上角的選單（⋮），選「安裝應用程式」或「加到主畫面」。");
+}
+function autoLine(total, have) {
+  const p = PWA.autoProgress();
+  if (p && p.running) return `正在下載全部圖片供離線使用… ${p.done}／${p.total}`;
+  if (have >= total) return "全部圖片都已存好，沒有網路也能看。";
+  if (p && p.failed) return `有 ${p.failed} 張圖片沒有下載成功；下次連上網路打開 App 時會自動補齊。`;
+  return null;
+}
 function offlineCard() {
   const box = el("div", { class: "card setting offline", id: "offline" });
-  let busy = null;
   async function draw() {
     if (!PWA.SW_ON) {
       box.replaceChildren(el("span", {}, el("b", {}, "離線使用"), el("br"), el("span", { class: "small" }, "離線功能只在正式網址啟用；這個預覽頁面需要網路。")));
       return;
     }
-    const s = await PWA.status(); const names = allImageNames(); const total = names.length;
-    const all = s.img >= total;
-    const dl = el("button", { class: "btn", type: "button", id: "dlAll", disabled: all || !!busy || !s.ready, on: { click: async () => {
-      track("offline/download"); busy = "0";
-      try {
-        const r = await PWA.downloadAll(names, (d, t) => { busy = `${d}／${t}`; const m = box.querySelector("#dlMsg"); if (m) m.textContent = `下載中… ${busy}`; });
-        busy = null; await draw();
-        if (r.failed) box.querySelector("#dlMsg").textContent = `有 ${r.failed} 張沒有下載成功，請連上網路後再按一次。`;
-      } catch (e) { busy = null; await draw(); box.querySelector("#dlMsg").textContent = e.message; }
-    } } }, all ? "全部圖片都已存好" : "下載全部圖片供離線使用（約 20 MB）");
-    let inst;
-    if (PWA.installed()) inst = el("p", { class: "small" }, "已安裝到主畫面。");
-    else if (PWA.canPrompt()) inst = el("button", { class: "btn", type: "button", id: "installBtn", on: { click: async () => { if (await PWA.promptInstall()) track("app/install"); draw(); } } }, "安裝到主畫面");
-    else if (PWA.isIOS()) inst = el("p", { class: "small" }, "iPhone、iPad：用 Safari 打開本頁，按「分享」，再選「加入主畫面」。");
-    else inst = el("p", { class: "small" }, "可以在瀏覽器選單中選「安裝」或「加到主畫面」，像 App 一樣從桌面打開。");
+    const s = await PWA.status(); const total = allImageNames().length;
+    const p = PWA.autoProgress(); const have = p && p.running ? p.done : s.img;
+    const line = autoLine(total, have);
     box.replaceChildren(el("span", {},
       el("p", { class: "small" }, s.ready ? "程式、題目和小圖已存在這台裝置上，沒有網路也能玩。" : "第一次在有網路時打開，會自動把程式、題目和小圖存起來；之後沒有網路也能玩。"),
-      el("p", { class: "small", id: "imgCount" }, `大圖已存 ${s.img}／${total} 張。看過的圖會自動存起來；想一次存齊，請在有 Wi-Fi 時按下面的按鈕。`),
-      dl, el("p", { class: "small", id: "dlMsg", "aria-live": "polite" }, busy ? `下載中… ${busy}` : ""), inst));
+      el("p", { class: "small", id: "imgCount" }, `大圖已存 ${have}／${total} 張。` + (PWA.installed() ? "" : `沒安裝時，看過的圖會自動存起來；安裝到主畫面後，會自動把全部圖片（${IMG_MB}）存齊，建議在有 Wi-Fi 時安裝。`)),
+      el("p", { class: "small", id: "dlMsg", "aria-live": "polite" }, line || ""),
+      PWA.installed() ? el("p", { class: "small" }, "已安裝到主畫面。") : installPart(draw)));
+  }
+  draw(); PWA.onChange(() => { if (box.isConnected) draw(); });
+  return box;
+}
+// 首頁的安裝卡（沒安裝時顯示；已安裝且正在下載時顯示進度）
+function homeInstall() {
+  if (!PWA.SW_ON) return null;
+  const box = el("div", { class: "card install", id: "homeInstall" });
+  async function draw() {
+    if (PWA.installed()) {
+      const s = await PWA.status(); const total = allImageNames().length; const p = PWA.autoProgress();
+      const line = p && (p.running || p.failed) ? autoLine(total, p.running ? p.done : s.img) : null;
+      if (!line) { box.replaceChildren(); box.hidden = true; return; }
+      box.hidden = false; box.replaceChildren(el("p", { class: "small", "aria-live": "polite" }, line)); return;
+    }
+    box.hidden = false;
+    box.replaceChildren(el("p", {}, el("b", {}, "安裝到主畫面"), el("br"),
+      el("span", { class: "small" }, `像 App 一樣從手機桌面打開；安裝後會自動下載全部圖片（${IMG_MB}，建議連 Wi-Fi），沒有網路也能玩。`)), installPart(draw));
   }
   draw(); PWA.onChange(() => { if (box.isConnected) draw(); });
   return box;
@@ -357,7 +379,7 @@ function about() {
     sec("插圖", p("插圖為 AI 示意圖：由 AI 繪圖工具依編者撰寫的描述繪製，再由編者對照經文檢查。只是幫助想像的示意，不代表歷史上的真實樣貌。")),
     sec("使用統計", p("本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及闖關、自由行、帶領者模式開始與完成，得到書籤卡、徽章、證書，下載圖片、列印證書等功能被使用的次數。不使用 cookie，不記錄個人身分、分數或作答內容。離線遊玩時不會回報。")),
     sec("隱私", p("遊戲沒有帳號。進度、星星、通關次數、錯題本、收藏和設定只存在您自己的瀏覽器裡，不會上傳。換手機、換瀏覽器或清除瀏覽器資料時，這些紀錄會消失。")),
-    sec("離線使用", p("打開過一次以後，程式、題目和小圖會存在裝置上，沒有網路也能玩；大圖看過才存，也可以在設定頁一次下載全部圖片，或把遊戲安裝到主畫面。"), link("#/settings", "btn", "前往設定：離線使用與安裝")),
+    sec("離線使用", p("打開過一次以後，程式、題目和小圖會存在裝置上，沒有網路也能玩；大圖看過才存；把遊戲安裝到主畫面後，會自動下載全部圖片（約 20 MB），之後每一張都能離線看。"), link("#/settings", "btn", "前往設定：離線使用與安裝")),
     sec("來源與授權",
       p("程式以 MIT 授權公開於 GitHub（", el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, "github.com/eflyjidu/walk-matthew"), "）；其餘各部分依下列各自的授權，詳見 repo 中的 LICENSE 檔："),
       el("ul", {},
@@ -376,7 +398,7 @@ async function route() {
   stopTimer(); document.documentElement.classList.remove("leader");
   if (!/^#\/?settings$/.test(location.hash)) backTo = location.hash || "#/";
   try {
-    if (!INDEX) INDEX = await getJSON("data/index.json");
+    if (!INDEX) { INDEX = await getJSON("data/index.json"); PWA.setImageNames(allImageNames()); }
     const h = location.hash.replace(/^#\/?/, "");
     let m;
     if (h === "map") return map();
