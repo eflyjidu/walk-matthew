@@ -191,10 +191,12 @@ with sync_playwright() as p:
             page.evaluate("localStorage.setItem('wm-pass', JSON.stringify({v:1,n:3}))")
             go(page, "#/free"); page.locator("label", has_text=scope).click(); page.locator("label", has_text=f"{cnt} 題").click()
             if scope != "全書": page.locator(".ldstage", has_text="往耶路撒冷").click()
+            if scope == "一關": page.locator(".lvopt").nth(2).click()   # D-087 選關格子：第 3 關
             page.get_by_role("button", name="開始").click()
             n, ids = run_round(page, True, f"{w}px 自由行{scope}")
             if n != cnt or len(set(ids)) != cnt: fails.append(f"{w}px 自由行{scope} 題數 {n}")
             if scope != "全書" and not all(i.startswith("p06") for i in ids): fails.append(f"{w}px 自由行{scope} 範圍不對")
+            if scope == "一關" and not all(i.startswith("p0603") for i in ids): fails.append(f"{w}px 自由行選關格子沒有選到第 3 關：{ids[:2]}")
             if ls(page, "pass")["n"] != 4: fails.append(f"{w}px 自由行滿分未送通關")
         # 通關：用一次通關
         go(page, "#/p/01-04"); page.get_by_text("讀好了，開始答題").click()

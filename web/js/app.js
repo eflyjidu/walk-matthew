@@ -256,16 +256,16 @@ async function freePage() {
   const body = el("div", {});
   function draw() {
     const st = INDEX.stages[f.stage - 1];
-    body.replaceChildren(el("div", { class: "ldgrid two" },
+    body.replaceChildren(el("div", { class: "ldgrid one" },
       U.box("範圍", f.scope === "book" || f.scope === "wrong" ? "#7A4E2D" : st.color, null,
         U.pills("scope", [["passage", "一關"], ["stage", "一個階段"], ["book", "全書"], ["wrong", "錯題本"]], f.scope, v => { f.scope = v; draw(); }),
         f.scope === "passage" || f.scope === "stage" ? U.stagePicker("freeStage", INDEX.stages, f.stage, k => { f.stage = k; f.level = INDEX.stages[k - 1].levels[0].id; draw(); }) : null,
-        f.scope === "passage" ? el("select", { class: "sel", id: "freeLevel", "aria-label": "選擇關", on: { change: e => { f.level = e.target.value; } } },
-          ...st.levels.map(l => el("option", { value: l.id, selected: l.id === f.level }, `第 ${l.n} 關・${l.title}`))) : null,
+        f.scope === "passage" ? U.levelPicker("freeLevel", st, f.level, id => { f.level = id; draw(); }) : null,
         f.scope === "book" ? el("p", { class: "small" }, "全書 1–28 章，從 108 關一起抽題。") : null,
         f.scope === "wrong" ? el("p", { class: "small" }, nw ? `錯題本有 ${nw} 題。練習答錯過的題目；答對（未用通關）就從錯題本移出。` : "錯題本目前是空的：答錯的題目會自動放進來。") : null),
       U.box("題數", INDEX.stages[1].color, "不先顯示經文、不計關卡星。", U.pills("n", G.FREE_COUNTS.map(k => [k, `${k} 題`]), f.n, v => { f.n = Number(v); draw(); })),
-      U.box("通關", INDEX.stages[6].color, null, el("p", { class: "small" }, `目前有 ${passCount()} 次通關（可免答一題）。一局全靠自己答對，一樣送 1 次通關。`))),
+      ),
+      el("p", { class: "passnote" }, el("img", { src: "img/ui/star-full.webp", alt: "", width: 20, height: 20 }), `通關 ${passCount()} 次（可免答一題）・一局全靠自己答對，再送 1 次`),
       U.actionRow(link("#/", "btn", "回首頁"), el("button", { class: "btn primary", type: "button", disabled: f.scope === "wrong" && !nw, on: { click: () => startFree(f) } }, "開始")));
   }
   view(null, el("h1", { class: "title" }, "自由行"), el("p", { class: "sub" }, "所有階段都開放，不必先解鎖：任選一關、一個階段、全書，或練習錯題本。"), body);

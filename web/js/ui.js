@@ -27,3 +27,12 @@ export function stagePicker(name, stages, current, onPick) {
 
 /** 返回（小）＋開始（大）同一列 */
 export function actionRow(back, primary) { return el("div", { class: "actrow" }, back, primary); }
+
+/** 選關（D-087，取代下拉選單）：該階段各關排成格子，每格＝段落圖小圓＋手繪編號圈＋關名；選中的主色框 */
+export function levelPicker(name, stage, current, onPick) {
+  return el("div", { class: "lvpick", role: "radiogroup", "aria-label": "選擇關", style: `--mc:${stage.color}` },
+    ...stage.levels.map(l => el("label", { class: "lvopt" + (l.id === current ? " on" : "") },
+      el("input", { type: "radio", name, value: l.id, checked: l.id === current, on: { change: () => onPick(l.id) } }),
+      el("img", { class: "dot sm", src: `img/thumb/${l.id}.webp`, alt: "", loading: "lazy", decoding: "async" }),
+      el("span", { class: "ring", "aria-hidden": "true" }, l.n), el("span", { class: "lvname" }, l.title))));
+}

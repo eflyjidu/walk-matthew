@@ -26,13 +26,13 @@ export function leaderSetup(C) {
         P("scope", [["passage", "一關"], ["stage", "一個階段"], ["book", "全書"]]),
         S.scope === "book" ? el("p", { class: "small" }, "全書 1–28 章，從 108 關一起抽題。")
           : U.stagePicker("ld-stage", INDEX.stages, S.stage, n => { S.stage = n; S.level = INDEX.stages[n - 1].levels[0].id; draw(); }),
-        S.scope === "passage" ? el("select", { class: "sel", id: "ldLevel", "aria-label": "選擇關", on: { change: e => { S.level = e.target.value; } } },
-          ...st.levels.map(l => el("option", { value: l.id, selected: l.id === S.level }, `第 ${l.n} 關・${l.title}`))) : null),
+        S.scope === "passage" ? U.levelPicker("ld-level", st, S.level, id => { S.level = id; draw(); }) : null),
       U.box("題數", INDEX.stages[1].color, "全部組一起答同一題。", P("n", G.FREE_COUNTS.map(k => [k, `${k} 題`]))),
-      U.box("組數", INDEX.stages[2].color, "各組輪流在同一個畫面作答。", P("groups", [1, 2, 3, 4, 5, 6].map(k => [k, `${k} 組`]), "wrap6")),
+      U.box("組數", INDEX.stages[2].color, "各組輪流在同一個畫面作答。", P("groups", [1, 2, 3, 4, 5, 6].map(k => [k, `${k} 組`]), "wrap6"),
+        el("div", { class: "subopt" }, el("span", { class: "small" }, "通關（每組整場可免答一題，不影響個人通關次數）"), P("pass", [["false", "不開啟"], ["true", "開啟・每組 1 次"]], "sm"))),
       U.box("計時", INDEX.stages[4].color, "只在輪到的那一組作答時計時；時間到算未作答。",
         U.pills("ld-time", [[0, "不計時"], ...SECS.map(k => [k, `${k} 秒`])], timeVal, v => { v = Number(v); S.timed = v > 0; if (v) S.secs = v; draw(); })),
-      U.box("通關", INDEX.stages[6].color, "開啟時每組整場可免答一題，不影響個人的通關次數。", P("pass", [["false", "不開啟"], ["true", "開啟・每組 1 次"]]))),
+      ),
       el("p", { class: "small" }, "答完畫面就遮住，別組看不到；全部作答後一起公布。每題換一組先答。這裡的成績不會算進個人的關卡星、通關次數與錯題本。"),
       U.actionRow(el("a", { href: "#/", class: "btn" }, "回首頁"), el("button", { class: "btn primary", type: "button", on: { click: () => start(C) } }, "開始")));
   }
