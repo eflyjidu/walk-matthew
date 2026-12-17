@@ -153,11 +153,36 @@ with sync_playwright() as p:
         page.locator("#anim").uncheck()
         if not page.evaluate("document.documentElement.classList.contains('noanim')"): fails.append(f"{w}px 關動畫無效")
         page.locator("#anim").check()
+        # 帶領者模式：3 組、5 題、開啟通關；第 1 組答對、第 2 組答錯、第 3 組用通關；個人存檔不受影響
+        before = {k: ls(page, k) for k in ("progress", "pass", "wrong")}
+        go(page, "#/leader"); page.locator("label", has_text="一個階段").click(); page.select_option("#ldStage", "4")
+        page.locator(".wrap6 label", has_text="3").click(); page.locator("label", has_text="每組 1 次").click()
+        page.get_by_role("button", name="開始").click()
+        for qi in range(5):
+            for g in range(3):
+                page.wait_for_selector(".turn")
+                who = page.locator(".turn b").inner_text()
+                if who == "第 3 組": page.get_by_role("button", name=re.compile("用通關")).click() if qi == 0 else page.get_by_role("button", name="這組不作答").click()
+                else: answer(page, who == "第 1 組")
+                if page.locator(".feedback").count() and g < 2: fails.append(f"{w}px 帶領者：未全部作答就公布")
+            page.wait_for_selector(".ldtable")
+            if page.locator(".ldtable tbody tr").count() != 3: fails.append(f"{w}px 帶領者：公布表列數不對")
+            page.get_by_role("button", name=re.compile("下一題|看總分")).click()
+        tot = page.locator(".totals").inner_text()
+        if "第 1 組　5 分" not in tot or "第 3 組　1 分" not in tot or "第 2 組　0 分" not in tot: fails.append(f"{w}px 帶領者總分不對：{tot}")
+        if {k: ls(page, k) for k in ("progress", "pass", "wrong")} != before: fails.append(f"{w}px 帶領者改到個人存檔")
+        # 帶領者：計時（時間到算未作答）
+        page.clock.install()
+        go(page, "#/leader"); page.locator("label", has_text="一關").click(); page.locator(".wrap6 label", has_text="1").first.click()
+        page.locator("label", has_text="15 秒").click(); page.get_by_role("button", name="開始").click(); page.wait_for_selector(".clock")
+        page.clock.run_for(16000); page.wait_for_selector(".ldtable")
+        if "時間到" not in page.locator(".ldtable").inner_text(): fails.append(f"{w}px 帶領者計時到未自動公布")
+        if w == 1280: page.screenshot(path="/tmp/shot_leader_reveal.png")
         if w == 375:
             for name, url in (("home", "#/"), ("map", "#/map"), ("free", "#/free"), ("wrong", "#/wrong")):
                 page.goto(BASE + url); page.wait_for_timeout(300); page.screenshot(path=f"/tmp/shot_{name}.png")
         ctx.close()
     b.close()
 print("\n".join(fails + errors) or ("全部通過：375／768／1280；解鎖、" + ("108 關各一局" if not QUICK else "7 關補題各一局")
-      + "、自由行四種範圍與 5／8／10 題、錯題本頁與練習、通關、存檔損壞重設、設定兩個開關、階段主色"))
+      + "、自由行四種範圍與 5／8／10 題、錯題本頁與練習、通關、存檔損壞重設、設定兩個開關、階段主色、帶領者模式（3 組輪流、通關、計時）"))
 sys.exit(1 if fails or errors else 0)

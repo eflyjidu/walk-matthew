@@ -21,7 +21,7 @@ export default {
       const correct = right.every((n, i) => picked[i] === n);
       btns.forEach((b, i) => { b.disabled = true; b.classList.add(picked.indexOf(cards[i]) === right.indexOf(cards[i]) ? "ok" : "bad"); });
       ok.remove();
-      done({ correct, answer: { t: right.map((n, i) => (i + 1) + ". " + n).join("　") } });
+      done({ correct, answer: { t: right.map((n, i) => (i + 1) + ". " + n).join("　") }, given: { t: picked.map((n, i) => (i + 1) + ". " + n).join("　") } });
     }
     box.append(el("p", { class: "small" }, "依記載先後，點第一個、第二個、第三個（再點一次可取消）。"), ...btns, ok);
     return { lock() { btns.forEach(b => (b.disabled = true)); ok.disabled = true; } };

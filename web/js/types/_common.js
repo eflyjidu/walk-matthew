@@ -26,7 +26,7 @@ export function choice(box, item, done) {
   function pick(k) {
     btns.forEach((b, i) => { b.disabled = true; if (opts[i].ok) b.classList.add("ok"); });
     if (!opts[k].ok) btns[k].classList.add("bad");
-    done({ correct: opts[k].ok, answer: item.opts[0] });
+    done({ correct: opts[k].ok, answer: item.opts[0], given: opts[k].o });
   }
   box.append(...btns);
   return { lock() { btns.forEach(b => (b.disabled = true)); } };

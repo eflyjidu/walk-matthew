@@ -122,3 +122,25 @@ html.noanim .burst, html.noanim .spark { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .burst, .spark { display: none; } }
 .gear, .pass { white-space: nowrap; }
 @media (max-width: 420px) { .brand { font-size: 1rem; } .bar { padding: .5rem .7rem; } .pass { font-size: .85rem; padding: .1rem .5rem; } .gear { font-size: .85rem; padding: .1rem .5rem; } }
+/* ---- 帶領者模式（第 5 期）：投影時字大、按鈕大 ---- */
+.board { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0; }
+.board .chip { border: 2px solid var(--line); border-radius: 999px; padding: .2rem .8rem; background: #fff; }
+.board .chip.cur { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, #fff); }
+.turn { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; margin: .4rem 0; }
+.clock { font-weight: 700; font-variant-numeric: tabular-nums; border: 2px solid var(--accent); border-radius: 10px; padding: .1rem .6rem; }
+.clock.low { color: var(--bad); border-color: var(--bad); }
+.row.wrap { flex-wrap: wrap; } .row.wrap .btn { flex: 1 1 12rem; }
+.wrap6 .btn { min-width: 0; }
+.ldtable { width: 100%; border-collapse: collapse; margin: .6rem 0; background: #fff; border-radius: var(--radius); overflow: hidden; }
+.ldtable th, .ldtable td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ldtable tr.ok .mark { color: var(--ok); font-weight: 700; } .ldtable tr.bad .mark { color: var(--bad); }
+.totals li { font-size: 1.2rem; margin: .3rem 0; }
+@media (min-width: 900px) {
+  html.leader main { max-width: 1100px; }
+  html.leader body { font-size: 22px; }
+  html.leader .q { font-size: 1.7rem; }
+  html.leader .scripture { font-size: 1.5rem; }
+  html.leader .btn { font-size: 1.3rem; min-height: 64px; }
+  html.leader .turn { font-size: 1.6rem; }
+}
+html.leader .pass { display: none; }

@@ -1,6 +1,6 @@
-// 與主同行・馬太福音　路由與畫面（第 2 期：首頁、闖關地圖、階段、關卡、結算、自由行、錯題本、設定）
+// 與主同行・馬太福音　路由與畫面（首頁、闖關地圖、階段、關卡、結算、自由行、錯題本、設定；帶領者模式在 leader.js）
 // 本檔不含經文；經文只在 data/*.json（建置程式由原文檔取出，D-002）。
-import { el, txt } from "./types/_common.js";
+import { el, txt, scripture } from "./types/_common.js";
 import { levelInfo, passCount, load, save, wrongIds, removeWrong } from "./store.js";
 import * as G from "./game.js";
 import story_pick from "./types/story_pick.js";
@@ -13,6 +13,7 @@ import who_to from "./types/who_to.js";
 import said_what from "./types/said_what.js";
 import word from "./types/word.js";
 import match from "./types/match.js";
+import { leaderSetup, stopTimer } from "./leader.js";
 
 const TYPES = { story_pick, order, cloze, maxim, number, who_said, who_to, said_what, word, match };
 const TYPE_NAME = { "1": "故事四選一", "2": "哪個先記載", "3": "挖空選詞", "4": "排順序", "5": "金句接龍", "6": "數字題",
@@ -55,7 +56,8 @@ function home() {
     link("#/map", "btn primary", "開始闖關"),
     link("#/free", "btn", el("b", {}, "自由行"), el("br"), el("span", { class: "small" }, "不必解鎖，任選一關、一個階段或全書，題數 5／8／10")),
     link("#/wrong", "btn", el("b", {}, `錯題本（${nw} 題）`), el("br"), el("span", { class: "small" }, "看答錯過的題目，再練一次")),
-    el("p", { class: "small center" }, "帶領者模式、收藏（書籤卡、徽章、證書）將在之後的版本開放。"));
+    link("#/leader", "btn", el("b", {}, "帶領者模式"), el("br"), el("span", { class: "small" }, "投影給小組一起玩，1～6 組輪流作答")),
+    el("p", { class: "small center" }, "收藏（書籤卡、徽章、證書）將在之後的版本開放。"));
 }
 
 // 闖關地圖
@@ -280,7 +282,9 @@ function settings() {
     el("button", { class: "btn ghost", type: "button", on: { click: () => history.back() } }, "返回"));
 }
 
+const ctx = () => ({ el, txt, scripture, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer });
 async function route() {
+  stopTimer(); document.documentElement.classList.remove("leader");
   try {
     if (!INDEX) INDEX = await getJSON("data/index.json");
     const h = location.hash.replace(/^#\/?/, "");
@@ -289,6 +293,7 @@ async function route() {
     if (h === "settings") return settings();
     if (h === "free") return freePage();
     if (h === "wrong") return wrongPage();
+    if (h === "leader") return leaderSetup(ctx());
     if ((m = h.match(/^s\/(\d)$/))) return stagePage(Number(m[1]));
     if ((m = h.match(/^p\/(\d\d-\d\d)$/))) return levelPage(m[1]);
     return home();

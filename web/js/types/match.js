@@ -21,7 +21,7 @@ export default {
       const correct = L.every(x => link[x.i] === x.i);
       lb.forEach((b, k) => { b.disabled = true; b.classList.add(link[k] === k ? "ok" : "bad"); });
       rb.forEach(b => (b.disabled = true)); ok.remove();
-      done({ correct, answer: { t: item.pairs.map(p => p.l.t + " → " + p.r.t).join("；") } });
+      done({ correct, answer: { t: item.pairs.map(p => p.l.t + " → " + p.r.t).join("；") }, given: { t: L.map(x => x.o.t + " → " + item.pairs[link[x.i]].r.t).join("；") } });
     }
     const grid = el("div", { class: "match" });
     L.forEach((_, k) => grid.append(lb[k], rb[k]));
