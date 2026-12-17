@@ -14,6 +14,14 @@ export function init() {
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; emit(); });
   window.addEventListener("appinstalled", () => { deferred = null; emit(); autoDownload("install"); });
   navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => { /* 不支援或被擋：照常線上玩 */ });
+  // 新版上線：新的 Service Worker 接手後自動重新載入一次，玩家不必自己重新整理。
+  // 正在答題時不打斷，等回到首頁、地圖、設定等畫面再重新載入。
+  const had = !!navigator.serviceWorker.controller;
+  let want = false, done = false;
+  const calm = () => /^(#\/?)?(map|settings|about|collection|wrong|s\/\d)?$/.test(location.hash);
+  const reload = () => { if (done) return; done = true; location.reload(); };
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!had) return; want = true; if (calm()) reload(); });
+  window.addEventListener("hashchange", () => { if (want && calm()) reload(); });
 }
 
 // 自動下載全部大圖（D-079）
