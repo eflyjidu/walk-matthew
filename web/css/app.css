@@ -530,3 +530,24 @@ h1.title span { display: inline-block; }
 .actrow .btn:not(.primary) { padding: 0 1.4rem; white-space: nowrap; }
 @media (min-width: 640px) { .ldgrid.two { grid-template-columns: 1fr 1fr; } }
 .actrow .btn.primary { padding: 0 .7rem; }
+
+/* ===== BE7（D-086）：按鈕對比調和、「放棄」與「下一題」仿聖經學習遊戲 matthew ===== */
+/* 開始／返回同一列：一樣大小的膠囊；主要鈕主色實心＋下緣深一階，返回鈕紙色底＋主色字與淡框（不再一大一小、一深一淡） */
+.actrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 540px; gap: .8rem; }
+.actrow .btn, .nextbtn { min-height: 52px; border-radius: 999px; font: 700 1.05rem var(--serif); letter-spacing: .04em; padding: 0 1.4rem; white-space: nowrap; }
+.actrow .btn.primary, .nextbtn { border: 0; background: var(--accent); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 68%, #000); }
+.actrow .btn:not(.primary) { border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); background: rgba(255, 252, 246, .92); color: var(--accent);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
+.actrow .btn:active, .nextbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 68%, #000); }
+.actrow .btn:hover:not(:disabled), .nextbtn:hover { filter: brightness(1.06); }
+@media (max-width: 420px) { .actrow .btn { font-size: .95rem; padding: 0 .8rem; } }
+/* 下一題：靠右的膠囊（不再滿版） */
+.nextbtn { display: block; width: auto; min-width: 8.5rem; margin: 1rem 0 .2rem auto; text-align: center; }
+/* 放棄：底線字；按了變成「放棄這一局？ 放棄（紅）繼續」 */
+.giveup { display: inline-flex; align-items: baseline; gap: .7rem; border: 0; background: none; padding: 0; min-height: 0; text-decoration: none; }
+.giveup .gq { color: var(--muted); }
+.glink { font: inherit; font-size: .95rem; background: none; border: 0; padding: .3rem 0; min-height: 36px; color: var(--muted); cursor: pointer;
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
+.glink.bad { color: var(--bad); font-weight: 700; }
+.glink:hover { color: var(--ink); } .glink.bad:hover { color: var(--bad); filter: brightness(.85); }
+.meta { flex-wrap: wrap; } .metar { margin-left: auto; }

@@ -125,7 +125,7 @@ function reveal(C, game, ans) {
       el("div", { class: "small" }, `出自第 ${q._sn} 階段第 ${q._ln} 關「${q._lt}」・出處：馬太福音 ${q.ref}`)),
     el("table", { class: "ldtable" }, el("thead", {}, el("tr", {}, el("th", {}, "組"), el("th", {}, "作答"), el("th", {}, "得分"))), el("tbody", {}, ...rows)),
     board(C, game),
-    el("button", { class: "btn primary", type: "button", on: { click: () => { if (last) final(C, game); else { game.i += 1; question(C, game); } } } }, last ? "看總分" : "下一題"));
+    el("button", { class: "btn primary nextbtn", type: "button", on: { click: () => { if (last) final(C, game); else { game.i += 1; question(C, game); } } } }, last ? "看總分" : "下一題"));
   document.documentElement.classList.add("leader");
 }
 

@@ -71,15 +71,15 @@ function unlocked(n) { for (let k = 1; k < n; k++) if (!G.stageDone(INDEX.stages
 
 // 頁首名稱旁的小字：目前的遊戲模式（D-085；使用者指出原本一律寫「讀經闖關」與實際模式不符）
 function setMode(t) { const m = document.querySelector(".brand small"); if (m) m.textContent = t || ""; }
-// 作答中的「放棄」（D-085）：按一次變成「確定放棄？」，4 秒內再按一次才離開（不用跳出視窗）
+// 作答中的「放棄」（D-085；D-086 仿聖經學習遊戲 matthew：先出現底線字「放棄」，按了變成「放棄這一局？ 放棄｜繼續」）
 function giveUp(go) {
-  let armed = false, tm = null;
-  const b = el("button", { class: "giveup", type: "button", on: { click: () => {
-    if (armed) { clearTimeout(tm); go(); return; }
-    armed = true; b.textContent = "確定放棄？"; b.classList.add("armed");
-    tm = setTimeout(() => { armed = false; b.textContent = "放棄"; b.classList.remove("armed"); }, 4000);
-  } } }, "放棄");
-  return b;
+  const box = el("span", { class: "giveup" });
+  const ask = () => box.replaceChildren(el("span", { class: "gq" }, "放棄這一局？"),
+    el("button", { class: "glink bad", type: "button", on: { click: go } }, "放棄"),
+    el("button", { class: "glink", type: "button", on: { click: idle } }, "繼續"));
+  function idle() { box.replaceChildren(el("button", { class: "glink", type: "button", on: { click: ask } }, "放棄")); }
+  idle();
+  return box;
 }
 
 // 首頁（D-082：仿聖經學習遊戲 matthew 的版面——大標、三張並排卡片、我的旅程；配手繪素材與首頁主視覺）
@@ -189,7 +189,7 @@ function play(round) {
       el("div", { class: "small" }, (multi ? `出自第 ${q._sn} 階段第 ${q._ln} 關「${q._lt}」・` : "") + "出處：馬太福音 " + q.ref)));
     Snd.play(viaPass ? "pass" : correct ? "ok" : "bad");
     if (correct && !viaPass) cheer(box);
-    actions.replaceChildren(el("button", { class: "btn primary", type: "button", on: { click: next } }, round.i + 1 < n ? "下一題" : "看結果"));
+    actions.replaceChildren(el("button", { class: "btn primary nextbtn", type: "button", on: { click: next } }, round.i + 1 < n ? "下一題" : "看結果"));
     badge();
   }
   function next() { round.i += 1; if (round.i < n) play(round); else (free ? freeResult : result)(round); }
