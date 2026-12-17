@@ -1,0 +1,71 @@
+/* 與主同行・馬太福音　樣式（第 1 期：暫用暖色調；各階段主色在第 3 期定稿） */
+:root {
+  --bg: #fbf6ee; --card: #fffdf8; --ink: #2b2118; --muted: #6b5c4c; --line: #e6dccb;
+  --accent: #c8693f; --ok: #2f7d4f; --okbg: #e3f3e8; --bad: #b23a30; --badbg: #fbe5e2;
+  --scr: #f4ecdf; --scrline: #c9a978; --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.65;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; }
+a { color: inherit; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+  gap: .5rem; padding: .6rem 1rem; background: #7a4a2a; color: #fff; }
+.brand { text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+.brand span { opacity: .85; }
+.pass { font-size: .95rem; background: rgba(255,255,255,.18); padding: .15rem .7rem; border-radius: 999px; white-space: nowrap; }
+main { max-width: 720px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+.foot { text-align: center; color: var(--muted); font-size: .8rem; padding: 1rem; }
+.loading { text-align: center; color: var(--muted); }
+h1 { font-size: 1.5rem; margin: .4rem 0 .8rem; }
+h2 { font-size: 1.25rem; margin: 1.2rem 0 .6rem; }
+.sub { color: var(--muted); margin-top: -.4rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; margin: .8rem 0; }
+.btn { display: block; width: 100%; min-height: 56px; padding: .7rem 1rem; margin: .55rem 0; font: inherit; font-size: 1.05rem;
+  text-align: left; color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:focus-visible { outline: 3px solid #e7a16f; outline-offset: 2px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; text-align: center; font-weight: 700; }
+.btn.ghost { text-align: center; background: transparent; }
+.btn:disabled { cursor: default; }
+.btn.ok { background: var(--okbg); border-color: var(--ok); }
+.btn.bad { background: var(--badbg); border-color: var(--bad); }
+.btn.picked { border-color: var(--accent); background: #fbeadf; }
+.row { display: flex; gap: .6rem; }
+.row > * { flex: 1; }
+.stage { display: flex; align-items: center; gap: .8rem; text-decoration: none; }
+.stage .num { flex: 0 0 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; }
+.stage.locked { opacity: .5; }
+.levels { list-style: none; padding: 0; margin: 0; }
+.levels a { display: flex; justify-content: space-between; align-items: center; gap: .6rem; text-decoration: none; }
+.stars { color: #d39b1c; letter-spacing: .1em; white-space: nowrap; }
+.stars .off { color: #d9cfbf; }
+/* 經文固定樣式：與編者文字明顯不同（規格第 8 節） */
+.scripture { background: var(--scr); border-left: 5px solid var(--scrline); border-radius: 8px; padding: .7rem .9rem; margin: .7rem 0;
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; font-size: 1.1rem; }
+.scripture .ref, .opt-ref { font-family: inherit; color: var(--muted); font-size: .85rem; margin-left: .3rem; white-space: nowrap; }
+.q { font-size: 1.15rem; font-weight: 700; margin: .4rem 0; }
+.meta { color: var(--muted); font-size: .9rem; display: flex; justify-content: space-between; }
+.verses p { margin: .35rem 0; }
+.verses sup { color: var(--muted); font-size: .75rem; margin-right: .2rem; }
+details summary { cursor: pointer; font-weight: 700; padding: .3rem 0; }
+.feedback { border-radius: var(--radius); padding: .8rem 1rem; margin: .8rem 0; }
+.feedback.ok { background: var(--okbg); }
+.feedback.bad { background: var(--badbg); }
+.feedback .label { font-weight: 700; }
+.note { margin: .4rem 0 0; }
+.note b, .tag { color: var(--muted); font-weight: 400; font-size: .85rem; border: 1px solid var(--line); border-radius: 6px; padding: 0 .3rem; margin-right: .3rem; }
+.seqnum { display: inline-grid; place-items: center; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--accent); color: #fff; margin-right: .5rem; font-weight: 700; }
+.match { display: grid; grid-template-columns: 1fr 1.4fr; gap: .5rem; }
+.match .btn { margin: 0; }
+.pair-0 { border-color: #3f7ea6 !important; background: #e3eef6 !important; }
+.pair-1 { border-color: #9a5a8c !important; background: #f3e6f0 !important; }
+.pair-2 { border-color: #5e8c4a !important; background: #e7f1e1 !important; }
+.pair-3 { border-color: #b08a2e !important; background: #f6eed9 !important; }
+.big { font-size: 2rem; text-align: center; margin: .4rem 0; }
+.center { text-align: center; }
+.small { font-size: .85rem; color: var(--muted); }
+@media (min-width: 768px) { html { font-size: 19px; } }
+.passbtn { margin-top: 1.6rem; min-height: 48px; font-size: .95rem; text-align: center; color: var(--muted);
+  background: transparent; border: 2px dashed var(--line); }
+.passbtn:disabled { opacity: .5; }
