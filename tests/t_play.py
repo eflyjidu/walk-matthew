@@ -232,7 +232,7 @@ with sync_playwright() as p:
         page.goto(BASE + "#/settings"); page.locator("#sound").check()
         # 帶領者模式：3 組、5 題、開啟通關；第 1 組答對、第 2 組答錯、第 3 組用通關；個人存檔不受影響
         before = {k: ls(page, k) for k in ("progress", "pass", "wrong")}
-        go(page, "#/leader"); page.locator("label", has_text="一個階段").click(); page.select_option("#ldStage", "4")
+        go(page, "#/leader"); page.locator("label", has_text="一個階段").click(); page.locator(".ldstage", has_text="反對與天國比喻").click()
         page.locator(".wrap6 label", has_text="3").click(); page.locator("label", has_text="每組 1 次").click()
         page.get_by_role("button", name="開始").click()
         for qi in range(5):

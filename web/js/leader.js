@@ -1,4 +1,4 @@
-// 帶領者模式（規格 v1.3 第 5.3 節；D-016、D-021、D-027）：同一台投影裝置，各組輪流作答。
+// 帶領者模式（規格 v1.4 第 5.3 節；D-016、D-021、D-027、D-070；畫面比照個人模式 D-084）：同一台投影裝置，各組輪流作答。
 // 範圍與題數同自由行；組數 1～6；每組輪到時才計時（預設 30 秒，可關）；通關由帶領者決定是否開啟。
 // 不影響玩家自己的關卡星、通關次數與錯題本。本檔不含經文。
 import * as G from "./game.js";
@@ -10,37 +10,48 @@ export function stopTimer() { if (timer) { clearInterval(timer); timer = null; }
 const SECS = [15, 30, 45, 60];
 let S = { scope: "stage", stage: 1, level: "p01-01", n: 5, groups: 2, timed: true, secs: 30, pass: false };
 
+// 設定頁（D-084：比照個人模式首頁——明體大標、紙片卡＋手繪筆觸、圓角膠囊選項、花環徽章選階段）
 export function leaderSetup(C) {
   const { el, view, INDEX } = C;
   const body = el("div", {});
   const set = (k, v) => { S[k] = v; draw(); };
-  function radio(name, value, label, hint) {
-    const checked = String(S[name]) === String(value);
-    return el("label", { class: "btn opt-radio" + (checked ? " picked" : "") },
-      el("input", { type: "radio", name: "ld-" + name, value, checked, on: { change: () => set(name, typeof S[name] === "number" ? Number(value) : value === "true" ? true : value === "false" ? false : value) } }),
-      el("span", {}, el("b", {}, label), hint ? el("span", { class: "small" }, "　" + hint) : null));
+  const conv = (k, v) => typeof S[k] === "number" ? Number(v) : v === "true" ? true : v === "false" ? false : v;
+  // 一組膠囊選項（label 包 radio，鍵盤與讀屏照常可用）
+  function pills(name, items, cls = "") {
+    return el("div", { class: "pills " + cls, role: "radiogroup" }, ...items.map(([value, label]) => {
+      const checked = String(S[name]) === String(value);
+      return el("label", { class: "pill" + (checked ? " on" : "") },
+        el("input", { type: "radio", name: "ld-" + name, value, checked, on: { change: () => set(name, conv(name, value)) } }), label);
+    }));
+  }
+  function box(title, color, hint, ...kids) {
+    return el("section", { class: "ldcard", style: `--cc:${color}` }, el("span", { class: "rule", "aria-hidden": "true" }),
+      el("h2", {}, title), hint ? el("p", { class: "small" }, hint) : null, ...kids);
   }
   function draw() {
     const st = INDEX.stages[S.stage - 1];
-    body.replaceChildren(...[
-      el("h2", {}, "範圍"),
-      radio("scope", "passage", "一關"), radio("scope", "stage", "一個階段"), radio("scope", "book", "全書", "1–28 章"),
-      S.scope !== "book" ? el("div", { class: "card" },
-        el("select", { class: "sel", id: "ldStage", "aria-label": "選擇階段", on: { change: e => { S.stage = Number(e.target.value); S.level = INDEX.stages[S.stage - 1].levels[0].id; draw(); } } },
-          ...INDEX.stages.map(s => el("option", { value: s.n, selected: s.n === S.stage }, `第 ${s.n} 階段・${s.name}`))),
+    const timeVal = S.timed ? S.secs : 0;
+    body.replaceChildren(el("div", { class: "ldgrid" },
+      box("範圍", st.color, null,
+        pills("scope", [["passage", "一關"], ["stage", "一個階段"], ["book", "全書"]]),
+        S.scope === "book" ? el("p", { class: "small" }, "全書 1–28 章，從 108 關一起抽題。") : el("div", { class: "ldstages", role: "radiogroup", "aria-label": "選擇階段" },
+          ...INDEX.stages.map(s => el("label", { class: "ldstage" + (s.n === S.stage ? " on" : ""), style: `--mc:${s.color}` },
+            el("input", { type: "radio", name: "ld-stage", value: s.n, checked: s.n === S.stage, on: { change: () => { S.stage = s.n; S.level = s.levels[0].id; draw(); } } }),
+            el("span", { class: "wmedal got" }, el("img", { src: `img/thumb/${s.cover}.webp`, alt: "", loading: "lazy", decoding: "async" })),
+            el("span", {}, s.name)))),
         S.scope === "passage" ? el("select", { class: "sel", id: "ldLevel", "aria-label": "選擇關", on: { change: e => { S.level = e.target.value; } } },
-          ...st.levels.map(l => el("option", { value: l.id, selected: l.id === S.level }, `第 ${l.n} 關・${l.title}`))) : null) : null,
-      el("h2", {}, "題數"), el("div", { class: "row" }, ...G.FREE_COUNTS.map(k => radio("n", k, `${k} 題`))),
-      el("h2", {}, "組數"), el("div", { class: "row wrap6" }, ...[1, 2, 3, 4, 5, 6].map(k => radio("groups", k, `${k}`))),
-      el("h2", {}, "計時"),
-      el("div", { class: "row" }, radio("timed", "true", "計時"), radio("timed", "false", "不計時")),
-      S.timed ? el("div", { class: "row" }, ...SECS.map(k => radio("secs", k, `${k} 秒`))) : null,
-      el("h2", {}, "通關"),
-      el("div", { class: "row" }, radio("pass", "false", "不開啟"), radio("pass", "true", "開啟", "每組 1 次")),
-      el("p", { class: "small" }, "各組輪流在同一個畫面作答，答完畫面就遮住，別組看不到；全部作答後一起公布。每題換一組先答。這裡的成績不會算進個人的關卡星、通關次數與錯題本。"),
-      el("button", { class: "btn primary", type: "button", on: { click: () => start(C) } }, "開始")].filter(Boolean));
+          ...st.levels.map(l => el("option", { value: l.id, selected: l.id === S.level }, `第 ${l.n} 關・${l.title}`))) : null),
+      box("題數", INDEX.stages[1].color, "全部組一起答同一題。", pills("n", G.FREE_COUNTS.map(k => [k, `${k} 題`]))),
+      box("組數", INDEX.stages[2].color, "各組輪流在同一個畫面作答。", pills("groups", [1, 2, 3, 4, 5, 6].map(k => [k, `${k} 組`]), "wrap6")),
+      box("計時", INDEX.stages[4].color, "只在輪到的那一組作答時計時；時間到算未作答。",
+        el("div", { class: "pills", role: "radiogroup" }, ...[[0, "不計時"], ...SECS.map(k => [k, `${k} 秒`])].map(([v, label]) =>
+          el("label", { class: "pill" + (timeVal === v ? " on" : "") },
+            el("input", { type: "radio", name: "ld-time", value: v, checked: timeVal === v, on: { change: () => { S.timed = v > 0; if (v) S.secs = v; draw(); } } }), label)))),
+      box("通關", INDEX.stages[6].color, "開啟時每組整場可免答一題，不影響個人的通關次數。", pills("pass", [["false", "不開啟"], ["true", "開啟・每組 1 次"]]))),
+      el("p", { class: "small" }, "答完畫面就遮住，別組看不到；全部作答後一起公布。每題換一組先答。這裡的成績不會算進個人的關卡星、通關次數與錯題本。"),
+      el("button", { class: "btn primary ldstart", type: "button", on: { click: () => start(C) } }, "開始"));
   }
-  view(null, el("h1", {}, "帶領者模式"), el("p", { class: "sub" }, "適合投影給小組或主日學一起玩。"), body, el("a", { href: "#/", class: "btn ghost" }, "回首頁"));
+  view(null, el("h1", { class: "title" }, "帶領者模式"), el("p", { class: "sub" }, "投影給小組或主日學一起玩：選好範圍和組數，就可以開始。"), body, el("a", { href: "#/", class: "btn ghost" }, "回首頁"));
   draw();
 }
 
@@ -60,10 +71,14 @@ async function start(C) {
   question(C, game);
 }
 
+// 計分板：每組一張紙片（手繪編號圈＋分數）；輪到的組上緣筆觸、框線用主色
 function board(C, game, cur = -1) {
   const { el } = C;
   return el("div", { class: "board", "aria-label": "各組分數" }, ...game.groups.map((g, k) =>
-    el("span", { class: "chip" + (k === cur ? " cur" : "") }, el("b", {}, g.name), ` ${g.score} 分`, g.pass ? el("span", { class: "small" }, `・通關 ${g.pass}`) : null)));
+    el("div", { class: "chip" + (k === cur ? " cur" : "") }, el("span", { class: "rule", "aria-hidden": "true" }),
+      el("span", { class: "ring", "aria-hidden": "true" }, k + 1), el("b", {}, g.name),
+      el("span", { class: "pts" }, `${g.score}`, el("small", {}, " 分")),
+      g.pass ? el("span", { class: "small" }, `通關 ${g.pass}`) : null)));
 }
 
 function question(C, game) {
@@ -92,7 +107,7 @@ function question(C, game) {
       board(C, game, g),
       el("div", { class: "turn" }, el("span", {}, `輪到 `, el("b", {}, game.groups[g].name), G_ > 1 ? `（${t + 1}/${G_}）` : ""), game.opt.timed ? clock : null),
       !multi ? null : el("p", { class: "small" }, `出自第 ${q._sn} 階段`),
-      el("p", { class: "q", "data-id": q.id }, q.q), box, el("div", { class: "row wrap" }, ...buttons.filter(Boolean)));
+      el("p", { class: "q", "data-id": q.id }, q.q), box, el("div", { class: "ldbtns" }, ...buttons.filter(Boolean)));
     document.documentElement.classList.add("leader");
     // 作答後立刻清掉畫面上的對錯標示，下一組看到的是乾淨的題目（答案要等公布）
     TYPES[q.kind].render(box, q, r => { box.replaceChildren(); record({ how: "ans", correct: r.correct, given: r.given }); });
@@ -115,7 +130,7 @@ function reveal(C, game, ans) {
     const a = ans[k] || { how: "none" }, ok = a.how === "pass" || (a.how === "ans" && a.correct);
     return el("tr", { class: ok ? "ok" : "bad" }, el("td", {}, g.name),
       el("td", {}, a.how === "pass" ? "用通關" : a.how === "ans" ? txt(a.given, false) : a.timeout ? "時間到，未作答" : "未作答"),
-      el("td", { class: "mark" }, ok ? "✓ 1 分" : "✗"));
+      el("td", { class: "mark" }, el("img", { src: ok ? "img/ui/check.webp" : "img/ui/cross.webp", alt: ok ? "答對" : "答錯", width: 28, height: 28 }), ok ? " 1 分" : ""));
   });
   const last = game.i + 1 >= n;
   view(game.stage || q._sn, el("div", { class: "meta" }, el("span", {}, `帶領者・${game.label}・第 ${game.i + 1} / ${n} 題・公布答案`)),
@@ -135,10 +150,13 @@ function final(C, game) {
   const { el, view } = C;
   const top = Math.max(...game.groups.map(g => g.score));
   const sorted = game.groups.slice().sort((a, b) => b.score - a.score);
-  const best = game.groups.filter(g => g.score === top).map(g => g.name).join("、");
-  view(game.stage, el("div", { class: "resulthead" }, el("h1", { class: "center" }, "總分")),
-    game.groups.length > 1 ? el("p", { class: "center big2" }, top > 0 ? `最高分：${best}（${top} 分）` : "大家一起再接再厲！") : el("p", { class: "center big2" }, `答對 ${top} / ${game.qs.length} 題`),
-    el("ol", { class: "card totals" }, ...sorted.map(g => el("li", {}, el("b", {}, g.name), `　${g.score} 分`))),
+  const best = game.groups.filter(g => g.score === top);
+  const color = C.INDEX.stages[(game.stage || 1) - 1].color;
+  view(game.stage, el("div", { class: "resulthead" }, el("h1", { class: "title center" }, "總分")),
+    top > 0 ? el("div", { class: "ldwin" }, ...best.map(g => el("div", { class: "winner", style: `--mc:${color}` },
+      el("span", { class: "wmedal got" }, el("span", { class: "wnum" }, g.name.replace(/\D/g, ""))), el("b", {}, g.name), el("span", {}, `${g.score} 分`)))) : null,
+    el("p", { class: "center big2" }, game.groups.length > 1 ? (top > 0 ? `最高分：${best.map(g => g.name).join("、")}（${top} 分）` : "大家一起再接再厲！") : `答對 ${top} / ${game.qs.length} 題`),
+    el("ol", { class: "totals" }, ...sorted.map(g => el("li", { class: g.score === top && top > 0 ? "top" : "" }, el("b", {}, g.name), `　${g.score} 分`))),
     el("p", { class: "center small" }, `帶領者・${game.label}・共 ${game.qs.length} 題`),
     el("div", { class: "row" },
       el("button", { class: "btn", type: "button", on: { click: () => start(C) } }, "再來一場"),
