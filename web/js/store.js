@@ -4,7 +4,7 @@ const DEFAULTS = {
   progress: () => ({ v: V, levels: {} }),   // levels[id] = { best: 0~3, plays: n }
   pass: () => ({ v: V, n: 3 }),             // 通關次數：開局 3、上限 9（D-016、D-017）
   wrong: () => ({ v: V, ids: [] }),         // 錯題本（題號；不影響關卡星）
-  settings: () => ({ v: V, showVerses: true, anim: true }),  // 先列經文（D-067）、動畫（D-068），預設都開
+  settings: () => ({ v: V, showVerses: true, anim: true, sound: true, vol: 2 }),  // 先列經文（D-067）、動畫（D-068）、音效與音量（1 小～3 大），預設都開
   // 第 4 期獎勵（規格 7.3、D-022、D-028）：cards[關代號]、badges[階段] = 取得日期（補登的為 ""）；cert = 證書上的名字與日期
   rewards: () => ({ v: V, cards: {}, badges: {}, cert: { name: "", date: "", done: "" } }),
   footprint: () => ({ v: V, days: [] }),    // 讀經足跡：玩過的日期（本機時間 YYYY-MM-DD），只記錄、無中斷懲罰

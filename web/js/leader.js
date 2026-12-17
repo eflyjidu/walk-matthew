@@ -2,6 +2,7 @@
 // 範圍與題數同自由行；組數 1～6；每組輪到時才計時（預設 30 秒，可關）；通關由帶領者決定是否開啟。
 // 不影響玩家自己的關卡星、通關次數與錯題本。本檔不含經文。
 import * as G from "./game.js";
+import { play } from "./sound.js";
 
 let timer = null;
 export function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
@@ -77,7 +78,7 @@ function question(C, game) {
     const clock = el("span", { class: "clock", "aria-live": "polite" });
     const multi = game.opt.scope !== "passage";
     let left = game.opt.secs;
-    const record = r => { stopTimer(); ans[g] = r; t += 1; if (t < G_) turn(); else reveal(C, game, ans); };
+    const record = r => { stopTimer(); ans[g] = r; t += 1; if (t < G_) play(r.timeout ? "timeup" : "submit"); else if (r.timeout) play("timeup"); if (t < G_) turn(); else reveal(C, game, ans); };
     const buttons = [
       el("button", { class: "btn ghost", type: "button", on: { click: () => record({ how: "none" }) } }, "這組不作答"),
       game.opt.pass ? el("button", { class: "btn passbtn", type: "button", disabled: game.groups[g].pass <= 0,
@@ -96,7 +97,7 @@ function question(C, game) {
     if (game.opt.timed) {
       clock.textContent = `${left} 秒`;
       timer = setInterval(() => {
-        left -= 1; clock.textContent = `${left} 秒`; clock.classList.toggle("low", left <= 5);
+        left -= 1; clock.textContent = `${left} 秒`; clock.classList.toggle("low", left <= 5); if (left > 0 && left <= 5) play("tick");
         if (left <= 0) record({ how: "none", timeout: true });
       }, 1000);
     }
@@ -104,7 +105,7 @@ function question(C, game) {
 }
 
 function reveal(C, game, ans) {
-  stopTimer();
+  stopTimer(); play("reveal", 0.15);
   const { el, view, txt, firstAnswer } = C;
   const q = game.qs[game.i], n = game.qs.length;
   ans.forEach((a, k) => { if (a && (a.how === "pass" || (a.how === "ans" && a.correct))) game.groups[k].score += 1; });   // 每題每組只記一次
@@ -127,6 +128,7 @@ function reveal(C, game, ans) {
 }
 
 function final(C, game) {
+  play("final");
   const { el, view } = C;
   const top = Math.max(...game.groups.map(g => g.score));
   const sorted = game.groups.slice().sort((a, b) => b.score - a.score);

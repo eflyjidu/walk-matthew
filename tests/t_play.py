@@ -218,6 +218,17 @@ with sync_playwright() as p:
         page.locator("#anim").uncheck()
         if not page.evaluate("document.documentElement.classList.contains('noanim')"): fails.append(f"{w}px 關動畫無效")
         page.locator("#anim").check()
+        # 音效（BB3）：舊存檔沒有 sound 欄位時預設開；答對、過關有播；關掉後不播
+        if not page.locator("#sound").is_checked(): fails.append(f"{w}px 音效預設不是開")
+        page.evaluate("async () => { const S = await import('./js/sound.js'); S.played.length = 0; }")
+        go(page, "#/p/01-02"); page.get_by_text("讀好了，開始答題").click(); run_round(page, True, f"{w}px 音效")
+        got = page.evaluate("async () => (await import('./js/sound.js')).played.slice()")
+        if "ok" not in got or not ({"clear", "perfect"} & set(got)): fails.append(f"{w}px 音效沒有播：{got}")
+        page.goto(BASE + "#/settings"); page.locator("#sound").uncheck()
+        page.evaluate("async () => { (await import('./js/sound.js')).played.length = 0; }")
+        go(page, "#/p/01-02"); page.get_by_text("讀好了，開始答題").click(); run_round(page, True, f"{w}px 靜音")
+        if page.evaluate("async () => (await import('./js/sound.js')).played.length"): fails.append(f"{w}px 關掉音效後仍播放")
+        page.goto(BASE + "#/settings"); page.locator("#sound").check()
         # 帶領者模式：3 組、5 題、開啟通關；第 1 組答對、第 2 組答錯、第 3 組用通關；個人存檔不受影響
         before = {k: ls(page, k) for k in ("progress", "pass", "wrong")}
         go(page, "#/leader"); page.locator("label", has_text="一個階段").click(); page.select_option("#ldStage", "4")
@@ -249,5 +260,5 @@ with sync_playwright() as p:
         ctx.close()
     b.close()
 print("\n".join(fails + errors) or ("全部通過：375／768／1280；解鎖、" + ("108 關各一局" if not QUICK else "7 關補題各一局")
-      + "、自由行四種範圍與 5／8／10 題、錯題本頁與練習、通關、存檔損壞重設、設定兩個開關、階段主色、帶領者模式（3 組輪流、通關、計時）、獎勵（書籤卡、徽章、證書、足跡、收藏）"))
+      + "、自由行四種範圍與 5／8／10 題、錯題本頁與練習、通關、存檔損壞重設、設定兩個開關、階段主色、帶領者模式（3 組輪流、通關、計時）、獎勵（書籤卡、徽章、證書、足跡、收藏）、音效開關"))
 sys.exit(1 if fails or errors else 0)

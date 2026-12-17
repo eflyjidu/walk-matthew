@@ -3,6 +3,7 @@
 import { el } from "./types/_common.js";
 import { load, save } from "./store.js";
 import * as G from "./game.js";
+import { play } from "./sound.js";
 
 const GAME = "與主同行・馬太福音";
 export const FINAL_TITLE = "同行到底";
@@ -244,7 +245,9 @@ export function resultRewards(c, round, r) {
   const { INDEX } = c; const out = [];
   const lv = round.level; const s = INDEX.stages[round.stageN - 1];
   markToday();
+  let delay = 0.9;
   if (r.stars === 3 && lv.maxim && awardCard(lv.id)) {
+    play("card", delay); delay += 1.1;
     out.push(el("div", { class: "card center gotcard" },
       el("p", { class: "kick" }, "第一次就全部答對！得到一張金句書籤卡"),
       el("div", { class: "scripture" }, "「" + lv.maxim.t + "」", el("span", { class: "ref" }, "馬太福音 " + lv.maxim.r)),
@@ -252,6 +255,7 @@ export function resultRewards(c, round, r) {
   }
   if (G.stageDone(s)) {
     const a = awardBadge(s.n);
+    if (a.badge) play("badge", delay);
     if (a.badge) out.push(el("div", { class: "card center gotbadge" }, medal(s, true, "lg"),
       el("p", {}, `第 ${s.n} 階段全部過關，得到徽章和稱號「${s.title}」！`)));
     if (a.cert) out.push(el("div", { class: "card center" }, el("p", {}, `七個階段全部完成！得到完成證書與稱號「${FINAL_TITLE}」。`),

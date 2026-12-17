@@ -289,3 +289,8 @@ a.btn:not(.ghost), a.stage, .levels a { text-decoration: none; }
 .gate.shut { background: transparent; color: var(--muted); border: 1.5px dashed var(--muted); }
 .stage.locked { cursor: not-allowed; }
 .samplenote { background: var(--scr); border-left: 4px solid var(--scrline); padding: .5rem .7rem; font-size: .95rem; }
+/* 設定：音量（BB3） */
+.setting.vol .row { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
+.setting.vol .opt-radio { min-width: 3.6rem; text-align: center; padding: .4rem .8rem; }
+.setting.vol .opt-radio input { position: absolute; opacity: 0; pointer-events: none; }
+.setting.vol .btn { white-space: nowrap; }

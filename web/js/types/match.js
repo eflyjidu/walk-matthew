@@ -1,11 +1,12 @@
 // 題型模組：match 配對題——點左欄再點右欄（右欄為經文片段）。
 import { el, shuffle, txt } from "./_common.js";
+import { play } from "../sound.js";
 export default {
   render(box, item, done) {
     const L = item.pairs.map((p, i) => ({ i, o: p.l })), R = shuffle(item.pairs.map((p, i) => ({ i, o: p.r })));
     const link = {}; let cur = null;
-    const lb = L.map(x => el("button", { class: "btn", type: "button", on: { click: () => { cur = x.i; draw(); } } }, txt(x.o)));
-    const rb = R.map(x => el("button", { class: "btn", type: "button", on: { click: () => setR(x.i) } }, txt(x.o, false)));
+    const lb = L.map(x => el("button", { class: "btn", type: "button", on: { click: () => { play("tap"); cur = x.i; draw(); } } }, txt(x.o)));
+    const rb = R.map(x => el("button", { class: "btn", type: "button", on: { click: () => { play("tap"); setR(x.i); } } }, txt(x.o, false)));
     const ok = el("button", { class: "btn primary", type: "button", disabled: true, on: { click: submit } }, "確定");
     function setR(ri) {
       if (cur === null) return;

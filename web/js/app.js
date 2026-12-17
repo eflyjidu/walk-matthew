@@ -15,6 +15,7 @@ import word from "./types/word.js";
 import match from "./types/match.js";
 import { leaderSetup, stopTimer } from "./leader.js";
 import * as R from "./rewards.js";
+import * as Snd from "./sound.js";
 
 const TYPES = { story_pick, order, cloze, maxim, number, who_said, who_to, said_what, word, match };
 const TYPE_NAME = { "1": "故事四選一", "2": "哪個先記載", "3": "挖空選詞", "4": "排順序", "5": "金句接龍", "6": "數字題",
@@ -128,6 +129,7 @@ function play(round) {
       !correct || viaPass ? el("div", {}, "正確答案：", txt(answer, false)) : null,
       q.note ? el("p", { class: "note" }, el("b", {}, "說明"), q.note) : null,
       el("div", { class: "small" }, (multi ? `出自第 ${q._sn} 階段第 ${q._ln} 關「${q._lt}」・` : "") + "出處：馬太福音 " + q.ref)));
+    Snd.play(viaPass ? "pass" : correct ? "ok" : "bad");
     if (correct && !viaPass) cheer(box);
     actions.replaceChildren(el("button", { class: "btn primary", type: "button", on: { click: next } }, round.i + 1 < n ? "下一題" : "看結果"));
     badge();
@@ -166,6 +168,7 @@ function burst() {
 // 結算（闖關）
 function result(round) {
   const r = G.finish(round);
+  Snd.play(!r.passed ? "retry" : r.perfect ? "perfect" : "clear");
   const lv = round.level; const s = INDEX.stages[round.stageN - 1];
   const done = G.stageDone(s);
   const nextOpen = done && s.n < 7 && unlocked(s.n + 1);
@@ -236,7 +239,7 @@ async function startFree(f) {
   play(G.newFreeRound(pool, { scope: f.scope, n: f.n, label, stage: st }));
 }
 function freeResult(round) {
-  const r = G.finishFree(round); R.markToday();
+  const r = G.finishFree(round); R.markToday(); Snd.play(r.perfect ? "perfect" : "clear");
   view(round.opt.stage, el("div", { class: "resulthead" }, r.perfect ? burst() : null, el("h1", { class: "center" }, r.perfect ? "全部答對！" : "完成")),
     el("p", { class: "center big2" + (r.perfect ? " rise" : "") }, `答對 ${r.correct} / ${r.n} 題`),
     el("p", { class: "center small" }, `自由行・${round.opt.label}`, round.usedPass ? "（含通關）" : ""),
@@ -291,6 +294,11 @@ function settings() {
   view(null, el("h1", {}, "設定"),
     toggle("showVerses", "進入關卡時先列出該關經文", "關掉後，點選關卡就直接開始答題，不先顯示經文。"),
     toggle("anim", "答對與過關的小動畫", "關掉後，畫面不會有跳動或彩色小點。"),
+    toggle("sound", "音效", "答對、答錯、過關、得到書籤卡與徽章時的短音效。關掉後完全不出聲。"),
+    el("div", { class: "card setting vol" }, el("span", {}, el("b", {}, "音量"), el("br"),
+      el("span", { class: "row" }, ...[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => el("label", { class: "btn opt-radio" + (st.vol === v ? " picked" : "") },
+        el("input", { type: "radio", name: "vol", value: v, checked: st.vol === v, on: { change: () => { const o = load("settings"); o.vol = v; save("settings", o); Snd.play("clear"); settings(); } } }), t)),
+        el("button", { class: "btn", type: "button", on: { click: () => { Snd.play("ok"); Snd.play("perfect", .5); } } }, "試聽")))),
     el("a", { class: "btn ghost", href: backTo }, "返回"));
 }
 

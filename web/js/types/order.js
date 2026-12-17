@@ -1,12 +1,13 @@
 // 題型模組：order——題型 2 哪個先發生（二選一）、題型 4 三張排順序（點選依序，不用拖拉）。
 import { el, shuffle, choice } from "./_common.js";
+import { play } from "../sound.js";
 export default {
   render(box, item, done) {
     if (item.type === "2") return choice(box, item, done);
     const cards = shuffle(item.seq.map(s => s.t));
     const picked = [];
     const ok = el("button", { class: "btn primary", type: "button", disabled: true, on: { click: submit } }, "確定");
-    const btns = cards.map(name => el("button", { class: "btn", type: "button", on: { click: () => tap(name) } }, name));
+    const btns = cards.map(name => el("button", { class: "btn", type: "button", on: { click: () => { play("tap"); tap(name); } } }, name));
     function draw() {
       btns.forEach((b, i) => {
         const k = picked.indexOf(cards[i]);
