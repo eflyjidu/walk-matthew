@@ -73,7 +73,7 @@ function question(C, game) {
     stopTimer();
     const { el, view, TYPES, TYPE_NAME } = C;
     const g = order[t], q = game.qs[game.i];
-    const box = el("div", {});
+    const box = el("div", { class: "answers", "data-type": q.type });
     const clock = el("span", { class: "clock", "aria-live": "polite" });
     const multi = game.opt.scope !== "passage";
     let left = game.opt.secs;
@@ -84,7 +84,8 @@ function question(C, game) {
         on: { click: () => { game.groups[g].pass -= 1; record({ how: "pass" }); } } }, `用通關（剩 ${game.groups[g].pass} 次）`) : null,
       el("button", { class: "btn ghost", type: "button", on: { click: () => { for (let k = t; k < G_; k++) ans[order[k]] = ans[order[k]] || { how: "none" }; t = G_; stopTimer(); reveal(C, game, ans); } } }, "直接公布答案"),
     ];
-    view(game.stage || q._sn, el("div", { class: "meta" }, el("span", {}, `帶領者・${game.label}・第 ${game.i + 1} / ${n} 題`), el("span", { class: "tag" }, TYPE_NAME[q.type] || "")),
+    const pic = multi ? C.hero(C.INDEX.stages[q._sn - 1].cover, `第 ${q._sn} 階段封面示意圖`, "short") : C.hero(q._lid, `第 ${q._sn} 階段第 ${q._ln} 關「${q._lt}」示意圖`, "short");
+    view(game.stage || q._sn, pic, el("div", { class: "meta" }, el("span", {}, `帶領者・${game.label}・第 ${game.i + 1} / ${n} 題`), el("span", { class: "tag" }, TYPE_NAME[q.type] || "")),
       board(C, game, g),
       el("div", { class: "turn" }, el("span", {}, `輪到 `, el("b", {}, game.groups[g].name), G_ > 1 ? `（${t + 1}/${G_}）` : ""), game.opt.timed ? clock : null),
       !multi ? null : el("p", { class: "small" }, `出自第 ${q._sn} 階段`),

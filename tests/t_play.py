@@ -63,6 +63,7 @@ with sync_playwright() as p:
     for w, h in ((375, 740), (768, 1024), (1280, 900)):
         full = w == 375 and not QUICK
         ctx = b.new_context(viewport={"width": w, "height": h})
+        ctx.route(re.compile(r"https://fonts\.g"), lambda r: r.abort())   # 測試不抓網路字型
         page = ctx.new_page(); page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(BASE); page.get_by_text("開始闖關").click(); page.wait_for_selector(".stage")
         # 解鎖：一開始只有第 1 階段

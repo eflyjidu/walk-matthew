@@ -41,6 +41,12 @@ function view(n, ...kids) {
   app.replaceChildren(...kids.filter(k => k !== null && k !== undefined)); window.scrollTo(0, 0); badge();
 }
 function applySettings() { document.documentElement.classList.toggle("noanim", !load("settings").anim); }
+// 圖片（第 3 期；D-068、D-073 A 水彩紙本）：大圖邊緣暈開到紙上、縮圖是暈開的圓；都標「AI 示意圖」（規範 v0.6 1.4）
+function hero(id, alt, cls = "") {
+  return el("figure", { class: "hero " + cls }, el("img", { src: `img/full/${id}.webp`, alt, decoding: "async" }), el("figcaption", {}, "AI 示意圖"));
+}
+function dot(id, alt, cls = "") { return el("img", { class: "dot " + cls, src: `img/thumb/${id}.webp`, alt, loading: "lazy", decoding: "async" }); }
+function lvAlt(n, l) { return `第 ${n} 階段第 ${l.n} 關「${l.title}」示意圖`; }
 // 依序解鎖（D-021）：前面每個階段的每一關都至少 ★
 function unlocked(n) { for (let k = 1; k < n; k++) if (!G.stageDone(INDEX.stages[k - 1])) return false; return true; }
 
@@ -48,7 +54,8 @@ function unlocked(n) { for (let k = 1; k < n; k++) if (!G.stageDone(INDEX.stages
 function home() {
   const nw = wrongIds().length;
   view(null,
-    el("h1", {}, "與主同行・馬太福音"),
+    el("div", { class: "journey", "aria-hidden": "true" }, ...INDEX.stages.map(s => dot(s.cover, ""))),
+    el("h1", { class: "title" }, "與主同行・馬太福音"),
     el("p", { class: "sub" }, "跟著馬太福音的故事，一關一關讀、一關一關答。"),
     el("div", { class: "card" },
       el("p", {}, "每關 5 題，答對 4 題就過關。答錯不扣分；遇到不會的題目，可以用「通關」免答。"),
@@ -65,13 +72,13 @@ function map() {
   view(null, el("h1", {}, "闖關地圖"), el("p", { class: "sub" }, "七個階段依序開放：上一個階段每一關都過關，就開放下一個階段。同一階段裡的關可以隨意選。"),
     ...INDEX.stages.map(s => {
       const open = unlocked(s.n), done = G.stageDone(s), got = G.stageCleared(s);
-      const body = [el("span", { class: "num", style: `background:${s.color}` }, done ? "✓" : s.n),
+      const body = [el("span", { class: "dotwrap" }, dot(s.cover, `第 ${s.n} 階段「${s.name}」封面示意圖`), el("span", { class: "num", style: `background:${s.color}` }, done ? "✓" : s.n)),
         el("span", { class: "grow" }, el("b", {}, `第 ${s.n} 階段・${s.name}`), el("br"),
           el("span", { class: "small" }, `第 ${s.chapters[0]}–${s.chapters[1]} 章・${s.levels.length} 關`
             + (open ? `・已過關 ${got} 關` : "・完成前一階段後開放")),
           open ? el("span", { class: "meter", "aria-hidden": "true" }, el("span", { style: `width:${Math.round(got / s.levels.length * 100)}%;background:${s.color}` })) : null),
         done ? el("span", { class: "small titled" }, s.title) : null];
-      return open ? link(`#/s/${s.n}`, "card stage", ...body) : el("div", { class: "card stage locked", "aria-disabled": "true" }, ...body);
+      return open ? link(`#/s/${s.n}`, "stage", ...body) : el("div", { class: "stage locked", "aria-disabled": "true" }, ...body);
     }),
     link("#/", "btn ghost", "回首頁"));
 }
@@ -80,9 +87,9 @@ function map() {
 async function stagePage(n) {
   if (!unlocked(n)) return map();
   const s = INDEX.stages[n - 1];
-  view(n, el("h1", { class: "stagehead" }, `第 ${n} 階段・${s.name}`), el("p", { class: "sub" }, `完成這個階段可得稱號「${s.title}」・已過關 ${G.stageCleared(s)}／${s.levels.length} 關`),
+  view(n, hero(s.cover, `第 ${n} 階段「${s.name}」封面示意圖`, "cover"), el("p", { class: "kicker" }, `第 ${n} 階段・第 ${s.chapters[0]}–${s.chapters[1]} 章`), el("h1", { class: "stagehead" }, s.name), el("p", { class: "sub" }, `完成這個階段可得稱號「${s.title}」・已過關 ${G.stageCleared(s)}／${s.levels.length} 關`),
     el("ul", { class: "levels" }, ...s.levels.map(l =>
-      el("li", { class: "card" }, link(`#/p/${l.id.slice(1)}`, "", el("span", {}, el("b", {}, `第 ${l.n} 關・${l.title}`), el("br"),
+      el("li", {}, link(`#/p/${l.id.slice(1)}`, "", dot(l.id, lvAlt(n, l), "sm"), el("span", { class: "grow" }, el("b", {}, `第 ${l.n} 關・${l.title}`), el("br"),
         el("span", { class: "small" }, `馬太福音 ${l.range}`)), stars(levelInfo(l.id).best))))),
     link("#/map", "btn ghost", "回闖關地圖"));
 }
@@ -95,7 +102,7 @@ async function levelPage(pid) {
   if (!lv) return map();
   if (!load("settings").showVerses) return play(G.newRound(lv, n));   // D-067：不先列經文時直接答題
   const verses = el("div", { class: "scripture verses" }, ...lv.verses.map(([c, v, t]) => el("p", {}, el("sup", {}, `${c}:${v}`), t)));
-  view(n, el("p", { class: "small" }, `第 ${n} 階段・${st.name}`), el("h1", {}, `第 ${lv.n} 關・${lv.title}`),
+  view(n, hero(lv.id, lvAlt(n, lv)), el("p", { class: "kicker" }, `第 ${n} 階段・${st.name}`), el("h1", {}, `第 ${lv.n} 關・${lv.title}`),
     el("p", { class: "sub" }, `馬太福音 ${lv.range}`, lv.exam ? `（出題範圍 ${lv.exam}）` : ""),
     el("div", { class: "card" }, el("details", { open: true }, el("summary", {}, "先讀經文"), verses)),
     el("button", { class: "btn primary", type: "button", on: { click: () => play(G.newRound(lv, n)) } }, "讀好了，開始答題"),
@@ -105,7 +112,7 @@ async function levelPage(pid) {
 // 答題（闖關與自由行共用）
 function play(round) {
   const q = round.qs[round.i]; const n = round.qs.length;
-  const box = el("div", {}); const fb = el("div", {}); const actions = el("div", {});
+  const box = el("div", { class: "answers", "data-type": q.type }); const fb = el("div", {}); const actions = el("div", {});
   const free = round.mode === "free";
   const multi = free && round.opt.scope !== "passage";   // 混出多關時，答題前不顯示關名（關名常是題型 1 的答案，D-052）
   let handle = null, answered = false;
@@ -128,7 +135,10 @@ function play(round) {
     on: { click: () => { if (!answered && G.usePass(round)) done({ correct: true, answer: firstAnswer(q) }, true); } } }, `用通關免答（剩 ${passCount()} 次）`);
   actions.append(passBtn);
   const where = free ? (multi ? `自由行・${round.opt.label}` : `自由行・${q._lt}`) : round.level.title;
-  view(free ? (multi && round.opt.scope !== "stage" ? q._sn : round.opt.stage || q._sn) : round.stageN,
+  const sn = free ? (multi && round.opt.scope !== "stage" ? q._sn : round.opt.stage || q._sn) : round.stageN;
+  // 混出多關時用階段封面（段落圖會透露是哪個故事）
+  const pic = multi ? hero(INDEX.stages[q._sn - 1].cover, `第 ${q._sn} 階段封面示意圖`, "short") : hero(q._lid, lvAlt(q._sn, { n: q._ln, title: q._lt }), "short");
+  view(sn, pic,
     el("div", { class: "meta" }, el("span", {}, `${where}・第 ${round.i + 1} / ${n} 題`), el("span", { class: "tag" }, TYPE_NAME[q.type] || "")),
     el("div", { class: "dots", "aria-hidden": "true" }, ...round.qs.map((_, k) => el("span", { class: k < round.i ? (round.results[k] === "bad" ? "bad" : "ok") : k === round.i ? "cur" : "" }))),
     el("p", { class: "q", "data-id": q.id }, q.q), box, fb, actions);
@@ -158,6 +168,7 @@ function result(round) {
   const done = G.stageDone(s);
   const nextOpen = done && s.n < 7 && unlocked(s.n + 1);
   view(s.n, el("div", { class: "resulthead" }, r.passed ? burst() : null, el("h1", { class: "center" }, r.passed ? "過關！" : "再試一次")),
+    el("div", { class: "seal" }, dot(lv.id, lvAlt(s.n, lv), "lg")),
     el("div", { class: "big" + (r.passed ? " rise" : "") }, stars(r.stars)),
     el("p", { class: "center" }, `答對 ${r.correct} / ${r.n} 題`, round.usedPass ? "（含通關）" : ""),
     r.stars === 3 ? el("p", { class: "center" }, "第一次就滿分！（金句書籤卡將在之後的版本加入）") : null,
@@ -282,7 +293,7 @@ function settings() {
     el("button", { class: "btn ghost", type: "button", on: { click: () => history.back() } }, "返回"));
 }
 
-const ctx = () => ({ el, txt, scripture, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer });
+const ctx = () => ({ el, txt, scripture, hero, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer });
 async function route() {
   stopTimer(); document.documentElement.classList.remove("leader");
   try {

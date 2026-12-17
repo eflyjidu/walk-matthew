@@ -30,4 +30,10 @@ ok(not hits, f"D-002：網頁程式碼 {len(code)} 個檔不含經文" + (f"（�
 # 網站分開（上線管理規範 v1.1 t_site）
 bad = [p for p in code + [os.path.join(ROOT, "README.md")] if os.path.exists(p) and any(w in open(p, encoding="utf-8").read().lower() for w in ("eflychan", "mikechou"))]
 ok(not bad, "網頁與 README 不含另一網站字樣")
+# 圖片（第 3 期）：7 封面＋108 段落圖都有大圖與縮圖
+imgs = json.load(open(os.path.join(ROOT, "content", "images.json"), encoding="utf-8"))["images"]
+names = {i["name"] for i in imgs}
+need = {s["cover"] for s in idx["stages"]} | {l["id"] for s in idx["stages"] for l in s["levels"]}
+miss = [n for n in sorted(need) if n not in names or not all(os.path.exists(os.path.join(ROOT, "web", "img", d, n + ".webp")) for d in ("full", "thumb"))]
+ok(len(imgs) == 115 and not miss, f"圖片 115 張（大圖＋縮圖）齊全" + (f"（缺 {miss[:5]}）" if miss else ""))
 sys.exit(1 if fails else 0)
