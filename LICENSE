@@ -1,0 +1,86 @@
+與主同行・馬太福音（walk-matthew）授權說明
+==========================================
+
+本 repo 分成下列五個部分，各自適用不同的授權。
+
+一、程式碼 — MIT License
+------------------------
+範圍：tools/、tests/、web/ 中的程式（.py、.js、.html、.css、sw.js、manifest.webmanifest），
+包括 web/js/sound.js 以程式即時合成的音效（不使用音檔）。
+
+MIT License
+
+Copyright (c) 2026 eflyjidu
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+二、經文 — 和合本（ChiUn），公版（Public Domain）
+----------------------------------------------
+範圍：src/ChiUn.json，以及建置時由程式從該檔依章節取出、寫進 web/data/ 的經文。
+來源：scrollmapper/bible_databases，固定版本 commit 59b18c5，檔案 formats/json/ChiUn.json
+（git blob 42614e21b17ab66eddfafc229ec3eb93751cf05d）。該版本的 sources/zh-hant/ChiUn/README.md
+與 formats/sql/ChiUn.sql 標頭皆標示「License: Public Domain」。
+經文字句未改動；題目引用時略去和合本括號內的譯註。
+
+scrollmapper/bible_databases 以 MIT 授權發布，其聲明如下：
+
+MIT License
+
+Copyright (c) 2024 Scrollmapper
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+三、題目、說明與其他編者文字 — CC BY 4.0
+----------------------------------------
+範圍：content/ 中的編者文字（階段名、關名、故事表、題目、選項、一句白話說明、答後說明、
+金句的選句指標、審核紀錄），web/data/ 中由這些文字產生的部分，以及網頁介面上的說明文字。
+授權：創用 CC 姓名標示 4.0 國際（CC BY 4.0）
+  https://creativecommons.org/licenses/by/4.0/deed.zh-hant
+標示方式：「與主同行・馬太福音（eflyjidu）」，並附本 repo 網址
+  https://github.com/eflyjidu/walk-matthew
+說明：這些文字由編者撰寫（以 AI 協助起草），經程式核對與兩輪獨立 AI 審核；
+不是權威解經，僅供參考，請以聖經原文為準。
+
+四、插圖 — AI 示意圖，CC BY 4.0
+-------------------------------
+範圍：web/img/ 的 7 張階段封面與 108 張段落圖，以及由第 1 階段封面製成的 web/icons/ 圖示。
+來源：由 AI 繪圖工具依編者撰寫的提示詞繪製，再由編者對照經文檢查；原始 PNG 不在本 repo。
+授權：在編者可主張權利的範圍內，以 CC BY 4.0 提供（標示方式同第三部分）。
+說明：示意圖，只為幫助想像，不代表歷史上的真實樣貌。
+
+五、字型 — SIL Open Font License 1.1
+-------------------------------------
+網頁使用 Noto Serif TC，由 Google Fonts 載入；本 repo 不含字型檔。
+授權全文：https://openfontlicense.org/open-font-license-official-text/

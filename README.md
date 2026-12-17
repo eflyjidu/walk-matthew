@@ -33,4 +33,4 @@ python3 -I tests/t_play.py
 - 使用統計：GoatCounter 匿名統計，只在正式網址載入；事件前綴 `wm/`（play、finish、reward 等），不記個人身分、分數或作答內容；進度與設定只存在玩家瀏覽器（`wm-` 開頭）
 
 ## 授權
-完整授權說明將在上線前加入 LICENSE（程式 MIT；經文和合本為公版；題目與說明 CC BY 4.0；插圖為 AI 示意圖；字型 SIL OFL 1.1）。
+詳見 [LICENSE](LICENSE)：程式碼 MIT；經文和合本（ChiUn）公版（Public Domain，scrollmapper/bible_databases 59b18c5，附其 MIT 聲明）；題目、說明與其他編者文字 CC BY 4.0；插圖（AI 示意圖）CC BY 4.0；字型 Noto Serif TC 為 SIL OFL 1.1（repo 不含字型檔）。
