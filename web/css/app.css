@@ -600,3 +600,11 @@ h1.title span { display: inline-block; }
   .split .hero.short figcaption { right: .8rem; top: .8rem; }
   .splitmain { min-width: 0; padding-top: .6rem; }
 }
+/* 階段頁：封面＋階段資訊左右排，關卡格子在下方全寬（D-089） */
+.split .hero.short.cover { height: auto; }
+@media (min-width: 900px) {
+  .split .hero.short.cover { position: relative; top: auto; }
+  .split:has(.hero.cover) { align-items: center; }
+  .split .splitmain .stagetop { margin-top: .4rem; }
+  .split + .lvgrid { margin-top: 1.2rem; }
+}

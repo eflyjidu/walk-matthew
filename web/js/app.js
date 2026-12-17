@@ -140,13 +140,13 @@ function map() {
 async function stagePage(n) {
   if (!unlocked(n)) return map();
   const s = INDEX.stages[n - 1]; const got = G.stageCleared(s), done = G.stageDone(s);
-  view(n, hero(s.cover, `第 ${n} 階段「${s.name}」封面示意圖`, "cover"),
+  view(n, split(hero(s.cover, `第 ${n} 階段「${s.name}」封面示意圖`, "short cover"),
     el("div", { class: "stagetop" }, medalDot(s, done),
       el("div", {}, el("p", { class: "kicker" }, `第 ${n} 階段・第 ${s.chapters[0]}–${s.chapters[1]} 章・${s.levels.length} 關`),
         el("h1", { class: "title stagehead" }, s.name),
         el("p", { class: "sub" }, done ? `已完成，得到稱號「${s.title}」` : `完成這個階段可得稱號「${s.title}」`),
         el("span", { class: "gaterow" }, el("span", { class: "meter", "aria-hidden": "true" }, el("span", { style: `width:${Math.round(got / s.levels.length * 100)}%;background:${s.color}` })),
-          el("span", { class: "small" }, `已過關 ${got}／${s.levels.length}`)))),
+          el("span", { class: "small" }, `已過關 ${got}／${s.levels.length}`))))),
     el("ul", { class: "levels lvgrid" }, ...s.levels.map(l => {
       const best = levelInfo(l.id).best;
       return el("li", { class: best ? "cleared" : "" }, link(`#/p/${l.id.slice(1)}`, "lvcard", el("span", { class: "rule", "aria-hidden": "true" }),
