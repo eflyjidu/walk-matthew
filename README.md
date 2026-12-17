@@ -1,6 +1,6 @@
 # 與主同行・馬太福音
 
-跟著馬太福音的故事一關一關讀、一關一關答的小遊戲（靜態網頁，之後加上 PWA 離線）。目前為**試玩開發中（第 1～6 期：七階段、自由行、錯題本、水彩紙本畫面與插圖、獎勵與收藏、帶領者模式、PWA 離線、關於頁、匿名統計）**，尚未部署。預定網址 https://eflyjidu.github.io/walk-matthew/
+跟著馬太福音的故事一關一關讀、一關一關答的小遊戲（靜態網頁＋PWA，可安裝、可離線）。**已上線試玩**：https://eflyjidu.github.io/walk-matthew/（試玩期 noindex）
 
 ## 資料夾
 - `src/ChiUn.json`：和合本原文檔（scrollmapper/bible_databases 59b18c5；git blob `42614e21b17ab66eddfafc229ec3eb93751cf05d`）
@@ -11,6 +11,7 @@
 - `content/reviews/`：金句兩輪獨立 AI 審核的指令與結果
 - `tools/legacy/`：第 6、7 階段的起草程式（產生 content/items）與舊工具
 - `web/`：網站（`index.html`、`css/`、`js/`，每種題型一個模組在 `js/types/`；獎勵與收藏在 `js/rewards.js`；網站設定與匿名統計在 `js/site.js`；離線與安裝在 `js/pwa.js`）
+- `tools/make_ui.py`：手繪介面素材、首頁主視覺、證書底圖（ChatGPT 原檔，不進 repo）→ `web/img/ui/`（紙紋、星星、勾叉、編號圈／分隔線／花環 mask）
 - `tools/build_web.py`：算網頁檔案雜湊，產生 `web/sw.js`（Service Worker；範本 `tools/sw.template.js`）與 `web/js/version.js`；`tools/make_icons.py`：App 圖示
 - `tests/`：`t_data.py`（資料、D-002 經文檢查）、`t_site.py`（網站分開、統計設定、manifest、sw 是否最新）、`t_stats.py`（匿名統計與關於頁）、`t_offline.py`（離線、快取與存檔隔離）、`t_play.py`（Playwright 畫面測試）
 

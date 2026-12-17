@@ -18,8 +18,14 @@
 </head>
 <body>
 <header class="bar">
-  <a class="brand" href="#/">與主同行・<span>馬太福音</span></a>
-  <span class="right"><span class="pass" id="passBadge" title="通關次數（可免答一題）"></span><a class="gear" href="#/settings" aria-label="設定" title="設定">設定</a></span>
+  <a class="brand" href="#/">與主同行・<span>馬太福音</span><small>讀經闖關</small></a>
+  <nav class="right" aria-label="主選單">
+    <span class="mode" role="group" aria-label="模式"><a id="modeSelf" href="#/" aria-current="page">個人</a><a id="modeLead" href="#/leader">帶領者</a></span>
+    <span class="pass" id="passBadge" title="通關次數（可免答一題）"></span>
+    <a class="gear" href="#/settings">設定</a>
+    <a class="gear navabout" href="#/about">關於</a>
+    <a class="gear" id="navInstall" href="#/install" hidden>安裝</a>
+  </nav>
 </header>
 <main id="app" aria-live="polite"><p class="loading">載入中…</p></main>
 <footer class="foot">試玩版・插圖為 AI 示意圖・經文：和合本（公版）・<a href="#/about">關於・意見回饋</a></footer>

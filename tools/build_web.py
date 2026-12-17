@@ -1,13 +1,13 @@
 """網站建置的最後一步（架構提案 §4-3、§8）：python3 -I tools/build_web.py [--check]
 - 算網頁檔案的雜湊 → 版本號（同樣的內容產生同樣的版本）
 - 產生 web/js/version.js（關於頁顯示版本）與 web/sw.js（版本、預快取清單；範本 tools/sw.template.js）
-- 預快取：index.html、manifest、css、js、data、img/thumb、icons；不含 img/full（看過才存，D-065②）
+- 預快取：index.html、manifest、css、js、data、img/thumb、img/ui（手繪素材，BE）、icons；不含 img/full（看過才存，D-065②）
 --check：只核對 web/sw.js、web/js/version.js 是否為最新，不寫檔（測試用）。先跑 build_data.py。"""
 import hashlib, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 GEN = {"sw.js", "js/version.js"}
-SHELL_DIRS = ("css", "js", "data", "img/thumb", "icons")
+SHELL_DIRS = ("css", "js", "data", "img/thumb", "img/ui", "icons")
 SHELL_FILES = ("index.html", "manifest.webmanifest")
 
 def files(sub):

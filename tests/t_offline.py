@@ -3,7 +3,7 @@
 1. 範圍 /walk-matthew/；預快取（程式、資料、全部縮圖）；大圖一開始沒有存
 2. 看過的大圖自動存起來
 3. 離線：重新開啟首頁、進關卡、玩完一局；沒看過的大圖取不到但畫面不壞
-4. 沒有下載按鈕；首頁安裝卡；安裝（appinstalled）後自動存齊 115 張（D-079）
+4. 沒有下載按鈕；頁首「安裝」鈕與安裝頁（D-082）；安裝（appinstalled）後自動存齊 115 張（D-079）
 5. 新版 Service Worker：只刪 wm- 開頭的舊快取；同網域其他遊戲的快取（mt-、ac-、zk-）與存檔（mt-、ac-）不受影響
 6. manifest 與圖示"""
 import json, os, re, shutil, sys, tempfile
@@ -50,25 +50,27 @@ with sync_playwright() as p:
     ok(all(k in c for k in ("mt-shell-old", "ac-shell-old", "zk-img-old")), "其他遊戲的快取（mt-、ac-、zk-）不受影響")
     ok(img_count(page) == 0, "大圖一開始沒有存")
     # 2. 看過才存
-    go(page, "#/p/01-03"); page.wait_for_function("(() => { const i = document.querySelector('.hero img'); return i && i.complete && i.naturalWidth > 0; })()")
+    go(page, "#/p/01-03"); page.wait_for_function("(() => { const i = document.querySelector('.hero:not(.home) img'); return i && i.complete && i.naturalWidth > 0; })()")
     page.wait_for_timeout(300)
     ok(img_count(page) == 1, f"看過的大圖自動存起來（{img_count(page)} 張）")
     # 3. 離線
     ctx.set_offline(True)
     page.goto(BASE); page.reload(); page.wait_for_selector("h1.title")
-    ok(page.locator("h1.title").inner_text() == "與主同行・馬太福音", "離線：重新開啟首頁")
+    ok(page.locator("h1.title").inner_text() == "一關一關讀，一關一關答。", "離線：重新開啟首頁")
+    ok(img_ok(page, ".hero.home img"), "離線：首頁主視覺顯示")
+    ok(page.evaluate("Promise.all(['img/ui/paper.webp','img/ui/ring.png','img/ui/wreath.png','img/ui/cert-bg.webp'].map(u => fetch(u).then(r => r.status)))") == [200] * 4, "離線：手繪素材可取得")
     ok(img_ok(page, ".journey img"), "離線：首頁縮圖顯示")
     go(page, "#/s/1"); page.wait_for_selector(".levels"); page.locator(".levels img").first.scroll_into_view_if_needed()
     page.wait_for_function("document.querySelector('.levels img').complete"); ok(img_ok(page, ".levels img"), "離線：階段頁縮圖顯示")
     go(page, "#/p/01-03"); page.wait_for_selector(".verses")
-    page.wait_for_function("document.querySelector('.hero img').complete")
-    ok(img_ok(page, ".hero img"), "離線：看過的大圖顯示")
+    page.wait_for_function("document.querySelector('.hero:not(.home) img').complete")
+    ok(img_ok(page, ".hero:not(.home) img"), "離線：看過的大圖顯示")
     ok(page.locator(".verses p").count() > 3, "離線：經文顯示")
     page.get_by_text("讀好了，開始答題").click(); n = run_round(page); page.wait_for_selector(".resulthead")
     ok(n == 5 and page.locator(".resulthead h1").inner_text() in ("過關！", "再試一次"), "離線：玩完一局並結算")
     go(page, "#/p/01-05"); page.wait_for_selector(".verses")
-    page.wait_for_function("document.querySelector('.hero img').complete")
-    ok(not img_ok(page, ".hero img") and page.locator("h1").count() == 1, "離線：沒看過的大圖取不到，畫面照常")
+    page.wait_for_function("document.querySelector('.hero:not(.home) img').complete")
+    ok(not img_ok(page, ".hero:not(.home) img") and page.locator("h1").count() == 1, "離線：沒看過的大圖取不到，畫面照常")
     ok(page.evaluate("JSON.parse(localStorage.getItem('wm-progress')).levels['p01-03'].plays") == 1, "離線：進度照常存檔")
     page.goto(BASE + "index.html#/about"); page.wait_for_selector(".about"); ok(True, "離線：以 index.html 開啟關於頁")
     ctx.set_offline(False)
@@ -77,8 +79,10 @@ with sync_playwright() as p:
     ok("已存 1／115" in page.locator("#imgCount").inner_text() or "已存 2／115" in page.locator("#imgCount").inner_text(), "設定：顯示已存大圖張數")
     ok(page.locator("#dlAll").count() == 0, "設定：沒有「下載全部圖片」按鈕（D-079）")
     ok(page.locator("#installHow, #installBtn").count() == 1, "設定：有安裝方式")
-    go(page, "#/"); page.wait_for_selector("#homeInstall")
-    ok("安裝到主畫面" in page.locator("#homeInstall").inner_text() and page.locator("#homeInstall #installHow, #homeInstall #installBtn").count() == 1, "首頁：有安裝卡與安裝方式")
+    go(page, "#/"); page.wait_for_selector("h1.title")
+    ok(page.locator("#navInstall").is_visible() and page.locator("#homeInstall").count() == 0, "首頁：頁首有「安裝」鈕、首頁沒有安裝卡（D-082）")
+    page.locator("#navInstall").click(); page.wait_for_selector("#homeInstall")
+    ok("安裝到主畫面" in page.locator("#homeInstall").inner_text() and page.locator("#homeInstall #installHow, #homeInstall #installBtn").count() == 1, "安裝頁：有安裝說明與安裝方式")
     page.wait_for_timeout(1500)
     ok(img_count(page) <= 2, "沒安裝時不自動下載全部大圖")
     page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
@@ -89,8 +93,8 @@ with sync_playwright() as p:
     go(page, "#/settings"); page.wait_for_function("(() => { const e = document.querySelector('#imgCount'); return !!e && /已存 115／115/.test(e.textContent); })()")
     ok("全部圖片都已存好" in page.locator("#dlMsg").inner_text(), "設定：顯示「全部圖片都已存好」")
     ctx.set_offline(True)
-    go(page, "#/p/01-07"); page.wait_for_function("document.querySelector('.hero img') && document.querySelector('.hero img').complete")
-    ok(img_ok(page, ".hero img"), "離線：下載後沒看過的大圖也能顯示")
+    go(page, "#/p/01-07"); page.wait_for_function("document.querySelector('.hero:not(.home) img') && document.querySelector('.hero:not(.home) img').complete")
+    ok(img_ok(page, ".hero:not(.home) img"), "離線：下載後沒看過的大圖也能顯示")
     ctx.set_offline(False)
     # 5. 新版 Service Worker（答題畫面不重新載入；回到首頁時自動重新載入一次）
     page.evaluate("window.__old = 1")
@@ -132,7 +136,7 @@ with sync_playwright() as p:
         p2.wait_for_timeout(500)
     ok(img_count(p2) == 115, "以已安裝的 App 開啟：自動存齊 115 張")
     go(p2, "#/"); p2.wait_for_selector("h1.title"); p2.wait_for_timeout(500)
-    ok(p2.locator("#homeInstall:not([hidden])").count() == 0, "已安裝且圖片存齊：首頁不顯示安裝卡")
+    ok(not p2.locator("#navInstall").is_visible(), "已安裝且圖片存齊：頁首不顯示「安裝」鈕")
     ctx2.close()
     b.close()
 shutil.rmtree(tmp, ignore_errors=True)
