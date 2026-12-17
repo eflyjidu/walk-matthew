@@ -1,9 +1,79 @@
 [
- {"n": 1, "name": "降生與預備", "title": "啟程者", "chapters": [1, 4], "color": "#C8693F", "cover": "cover-1"},
- {"n": 2, "name": "登山寶訓", "title": "聆聽者", "chapters": [5, 7], "color": "#5E8C4A", "cover": "cover-2"},
- {"n": 3, "name": "神蹟與差遣", "title": "同行者", "chapters": [8, 10], "color": "#3F7EA6", "cover": "cover-3"},
- {"n": 4, "name": "反對與天國比喻", "title": "領悟者", "chapters": [11, 13], "color": "#B08A2E", "cover": "cover-4"},
- {"n": 5, "name": "門徒的訓練", "title": "學習者", "chapters": [14, 18], "color": "#2F8C84", "cover": "cover-5"},
- {"n": 6, "name": "往耶路撒冷", "title": "跟隨者", "chapters": [19, 25], "color": "#9A5A8C", "cover": "cover-6"},
- {"n": 7, "name": "受難與復活", "title": "見證者", "chapters": [26, 28], "color": "#A8433F", "cover": "cover-7"}
+ {
+  "n": 1,
+  "name": "降生與預備",
+  "title": "啟程者",
+  "chapters": [
+   1,
+   4
+  ],
+  "color": "#2F4C8A",
+  "cover": "cover-1"
+ },
+ {
+  "n": 2,
+  "name": "登山寶訓",
+  "title": "聆聽者",
+  "chapters": [
+   5,
+   7
+  ],
+  "color": "#55712F",
+  "cover": "cover-2"
+ },
+ {
+  "n": 3,
+  "name": "神蹟與差遣",
+  "title": "同行者",
+  "chapters": [
+   8,
+   10
+  ],
+  "color": "#2C6584",
+  "cover": "cover-3"
+ },
+ {
+  "n": 4,
+  "name": "反對與天國比喻",
+  "title": "領悟者",
+  "chapters": [
+   11,
+   13
+  ],
+  "color": "#86465F",
+  "cover": "cover-4"
+ },
+ {
+  "n": 5,
+  "name": "門徒的訓練",
+  "title": "學習者",
+  "chapters": [
+   14,
+   18
+  ],
+  "color": "#A3561D",
+  "cover": "cover-5"
+ },
+ {
+  "n": 6,
+  "name": "往耶路撒冷",
+  "title": "跟隨者",
+  "chapters": [
+   19,
+   25
+  ],
+  "color": "#9A3A33",
+  "cover": "cover-6"
+ },
+ {
+  "n": 7,
+  "name": "受難與復活",
+  "title": "見證者",
+  "chapters": [
+   26,
+   28
+  ],
+  "color": "#87601A",
+  "cover": "cover-7"
+ }
 ]
