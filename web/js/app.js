@@ -1,7 +1,7 @@
 // 與主同行・馬太福音　路由與畫面（第 1 期：首頁、闖關地圖、階段、關卡、結算）
 // 本檔不含經文；經文只在 data/*.json（建置程式由原文檔取出，D-002）。
 import { el, txt } from "./types/_common.js";
-import { levelInfo, passCount, load } from "./store.js";
+import { levelInfo, passCount, load, save } from "./store.js";
 import * as G from "./game.js";
 import story_pick from "./types/story_pick.js";
 import order from "./types/order.js";
@@ -73,7 +73,7 @@ async function levelPage(pid) {
   const verses = el("div", { class: "scripture verses" }, ...lv.verses.map(([c, v, t]) => el("p", {}, el("sup", {}, `${c}:${v}`), t)));
   view(el("p", { class: "small" }, `第 ${n} 階段・${st.name}`), el("h1", {}, `第 ${lv.n} 關・${lv.title}`),
     el("p", { class: "sub" }, `馬太福音 ${lv.range}`, lv.exam ? `（出題範圍 ${lv.exam}）` : ""),
-    el("div", { class: "card" }, el("details", { open: true }, el("summary", {}, "先讀經文"), verses)),
+    el("div", { class: "card" }, el("details", { open: load("settings").showVerses }, el("summary", {}, "先讀經文（點這裡打開／收起）"), verses)),
     el("button", { class: "btn primary", type: "button", on: { click: () => play(G.newRound(lv), st) } }, "讀好了，開始答題"),
     link(`#/s/${n}`, "btn ghost", "回關卡列表"));
 }
@@ -128,12 +128,25 @@ function result(round, st) {
       link(`#/s/${st.stage}`, "btn primary", "回關卡列表")));
 }
 
+// 設定（D-067）
+function settings() {
+  const st = load("settings");
+  const box = el("input", { type: "checkbox", id: "showVerses", checked: st.showVerses,
+    on: { change: e => { const o = load("settings"); o.showVerses = e.target.checked; save("settings", o); } } });
+  view(el("h1", {}, "設定"),
+    el("label", { class: "card setting", for: "showVerses" }, box,
+      el("span", {}, el("b", {}, "進入關卡時先列出該關經文"), el("br"),
+        el("span", { class: "small" }, "關掉後，經文會先收起來，想看時點「先讀經文」就能打開。"))),
+    el("button", { class: "btn ghost", type: "button", on: { click: () => history.back() } }, "返回"));
+}
+
 async function route() {
   try {
     if (!INDEX) INDEX = await getJSON("data/index.json");
     const h = location.hash.replace(/^#\/?/, "");
     let m;
     if (h === "map") return map();
+    if (h === "settings") return settings();
     if ((m = h.match(/^s\/(\d)$/))) return stagePage(Number(m[1]));
     if ((m = h.match(/^p\/(\d\d-\d\d)$/))) return levelPage(m[1]);
     return home();

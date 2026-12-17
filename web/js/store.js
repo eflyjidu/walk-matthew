@@ -4,6 +4,7 @@ const DEFAULTS = {
   progress: () => ({ v: V, levels: {} }),   // levels[id] = { best: 0~3, plays: n }
   pass: () => ({ v: V, n: 3 }),             // 通關次數：開局 3、上限 9（D-016、D-017）
   wrong: () => ({ v: V, ids: [] }),         // 錯題本
+  settings: () => ({ v: V, showVerses: true }),  // 設定：進入關卡時先列出經文（D-067，預設開）
 };
 export const PASS_MAX = 9;
 

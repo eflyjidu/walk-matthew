@@ -73,11 +73,18 @@ with sync_playwright() as p:
         # 存檔損壞重設
         page.evaluate("localStorage.setItem('wm-progress','{壞掉')"); page.goto(BASE + "#/s/1"); page.reload()
         if not page.locator(".levels").count(): fails.append(f"{w}px 存檔損壞後畫面壞掉")
+        # 設定：關掉先列經文 → 關卡頁經文收起
+        page.goto(BASE + "#/settings"); page.locator("#showVerses").uncheck()
+        page.goto(BASE + "#/p/01-02")
+        if page.locator("details").get_attribute("open") is not None: fails.append(f"{w}px 設定關掉後經文仍展開")
+        page.goto(BASE + "#/settings"); page.locator("#showVerses").check()
+        page.goto(BASE + "#/p/01-05")
+        if page.locator("details").get_attribute("open") is None: fails.append(f"{w}px 設定打開後經文沒展開")
         if w == 375:
             page.goto(BASE + "#/p/01-09"); page.get_by_text("讀好了，開始答題").click(); page.wait_for_selector(".q")
             page.screenshot(path="/tmp/shot_q.png")
             page.goto(BASE + "#/p/01-09"); page.screenshot(path="/tmp/shot_level.png")
         ctx.close()
     b.close()
-print("\n".join(fails + errors) or "全部通過：375／768／1280，第 1 階段 10 關正解全對、全錯不過關、錯題本、通關扣次、存檔損壞重設")
+print("\n".join(fails + errors) or "全部通過：375／768／1280，第 1 階段 10 關正解全對、全錯不過關、錯題本、通關扣次、存檔損壞重設、設定先列經文開關")
 sys.exit(1 if fails or errors else 0)

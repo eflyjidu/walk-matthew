@@ -69,3 +69,7 @@ details summary { cursor: pointer; font-weight: 700; padding: .3rem 0; }
 .passbtn { margin-top: 1.6rem; min-height: 48px; font-size: .95rem; text-align: center; color: var(--muted);
   background: transparent; border: 2px dashed var(--line); }
 .passbtn:disabled { opacity: .5; }
+.right { display: flex; align-items: center; gap: .5rem; }
+.gear { color: #fff; text-decoration: none; font-size: .95rem; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; padding: .1rem .7rem; }
+.setting { display: flex; gap: .8rem; align-items: flex-start; cursor: pointer; }
+.setting input { width: 28px; height: 28px; flex: 0 0 28px; margin-top: .2rem; accent-color: var(--accent); }
