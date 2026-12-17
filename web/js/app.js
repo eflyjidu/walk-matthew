@@ -64,6 +64,10 @@ function applySettings() { document.documentElement.classList.toggle("noanim", !
 function hero(id, alt, cls = "") {
   return el("figure", { class: "hero " + cls }, el("img", { src: `img/full/${id}.webp`, alt, decoding: "async" }), el("figcaption", {}, "AI 示意圖"));
 }
+// 段落圖＋內容（BF2）：桌機左邊整張 4:3 圖、右邊內容；手機圖在上（2:1，偏上裁切保住人臉）
+function split(pic, ...kids) {
+  return el("div", { class: "split" }, pic, el("div", { class: "splitmain" }, ...kids.filter(k => k !== null && k !== undefined)));
+}
 function dot(id, alt, cls = "") { return el("img", { class: "dot " + cls, src: `img/thumb/${id}.webp`, alt, loading: "lazy", decoding: "async" }); }
 function lvAlt(n, l) { return `第 ${n} 階段第 ${l.n} 關「${l.title}」示意圖`; }
 // 依序解鎖（D-021）：前面每個階段的每一關都至少 ★
@@ -162,10 +166,10 @@ async function levelPage(pid) {
   if (!lv) return map();
   if (!load("settings").showVerses) return startLevel(lv, n);   // D-067：不先列經文時直接答題
   const verses = el("div", { class: "scripture verses" }, ...lv.verses.map(([c, v, t]) => el("p", {}, el("sup", {}, `${c}:${v}`), t)));
-  view(n, hero(lv.id, lvAlt(n, lv)), el("p", { class: "kicker" }, `第 ${n} 階段・${st.name}`), el("h1", {}, `第 ${lv.n} 關・${lv.title}`),
+  view(n, split(hero(lv.id, lvAlt(n, lv), "short"), el("p", { class: "kicker" }, `第 ${n} 階段・${st.name}`), el("h1", {}, `第 ${lv.n} 關・${lv.title}`),
     el("p", { class: "sub" }, `馬太福音 ${lv.range}`, lv.exam ? `（出題範圍 ${lv.exam}）` : ""),
     el("div", { class: "card" }, el("details", { open: true }, el("summary", {}, "先讀經文"), verses)),
-    U.actionRow(link(`#/s/${n}`, "btn", "回關卡列表"), el("button", { class: "btn primary", type: "button", on: { click: () => startLevel(lv, n) } }, "讀好了，開始答題")));
+    U.actionRow(link(`#/s/${n}`, "btn", "回關卡列表"), el("button", { class: "btn primary", type: "button", on: { click: () => startLevel(lv, n) } }, "讀好了，開始答題"))));
 }
 
 function startLevel(lv, n) { track("play/level"); play(G.newRound(lv, n)); }
@@ -201,11 +205,11 @@ function play(round) {
   // 混出多關時用階段封面（段落圖會透露是哪個故事）
   const pic = multi ? hero(INDEX.stages[q._sn - 1].cover, `第 ${q._sn} 階段封面示意圖`, "short") : hero(q._lid, lvAlt(q._sn, { n: q._ln, title: q._lt }), "short");
   const back = free ? (round.opt.scope === "wrong" ? "#/wrong" : "#/free") : `#/s/${round.stageN}`;
-  view(sn, pic,
+  view(sn, split(pic,
     el("div", { class: "meta" }, el("span", {}, `${where}・第 ${round.i + 1} / ${n} 題`),
       el("span", { class: "metar" }, el("span", { class: "tag" }, TYPE_NAME[q.type] || ""), giveUp(() => { location.hash = back; if (location.hash === back) route(); }))),
     el("div", { class: "dots", "aria-hidden": "true" }, ...round.qs.map((_, k) => el("span", { class: k < round.i ? (round.results[k] === "bad" ? "bad" : "ok") : k === round.i ? "cur" : "" }))),
-    el("p", { class: "q", "data-id": q.id }, q.q), box, fb, actions);
+    el("p", { class: "q", "data-id": q.id }, q.q), box, fb, actions));
   setMode(free ? (round.opt.scope === "wrong" ? "錯題本練習" : "自由行") : "闖關");
   handle = TYPES[q.kind].render(box, q, r => done(r));
 }
@@ -439,7 +443,7 @@ function about() {
     link("#/", "btn ghost", "回首頁"));
 }
 
-const ctx = () => ({ el, txt, scripture, hero, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer, giveUp });
+const ctx = () => ({ el, txt, scripture, hero, split, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer, giveUp });
 let backTo = "#/";   // 設定頁的「返回」：回到進設定前的畫面（試玩頁內 history.back() 可能無效）
 async function route() {
   stopTimer(); document.documentElement.classList.remove("leader");

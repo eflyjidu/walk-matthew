@@ -88,11 +88,11 @@ function question(C, game) {
       el("button", { class: "btn ghost", type: "button", on: { click: () => { for (let k = t; k < G_; k++) ans[order[k]] = ans[order[k]] || { how: "none" }; t = G_; stopTimer(); reveal(C, game, ans); } } }, "直接公布答案"),
     ];
     const pic = multi ? C.hero(C.INDEX.stages[q._sn - 1].cover, `第 ${q._sn} 階段封面示意圖`, "short") : C.hero(q._lid, `第 ${q._sn} 階段第 ${q._ln} 關「${q._lt}」示意圖`, "short");
-    view(game.stage || q._sn, pic, el("div", { class: "meta" }, el("span", {}, `帶領者・${game.label}・第 ${game.i + 1} / ${n} 題`), C.giveUp(() => { stopTimer(); leaderSetup(C); })),
+    view(game.stage || q._sn, C.split(pic, el("div", { class: "meta" }, el("span", {}, `帶領者・${game.label}・第 ${game.i + 1} / ${n} 題`), C.giveUp(() => { stopTimer(); leaderSetup(C); })),
       board(C, game, g),
       el("div", { class: "turn" }, el("span", {}, `輪到 `, el("b", {}, game.groups[g].name), G_ > 1 ? `（${t + 1}/${G_}）` : ""), game.opt.timed ? clock : null),
       !multi ? null : el("p", { class: "small" }, `出自第 ${q._sn} 階段`),
-      el("p", { class: "q", "data-id": q.id }, q.q), box, el("div", { class: "ldbtns" }, ...buttons.filter(Boolean)));
+      el("p", { class: "q", "data-id": q.id }, q.q), box, el("div", { class: "ldbtns" }, ...buttons.filter(Boolean))));
     document.documentElement.classList.add("leader");
     // 作答後立刻清掉畫面上的對錯標示，下一組看到的是乾淨的題目（答案要等公布）
     TYPES[q.kind].render(box, q, r => { box.replaceChildren(); record({ how: "ans", correct: r.correct, given: r.given }); });

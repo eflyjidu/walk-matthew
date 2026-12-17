@@ -586,3 +586,17 @@ h1.title span { display: inline-block; }
 .btn.primary.okbtn:hover:not(:disabled) { filter: brightness(1.04); border-color: var(--accent); }
 .btn.primary.okbtn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
 .btn.primary.okbtn:disabled { opacity: .45; box-shadow: none; }
+
+/* ===== BF2：段落圖不再裁成細長條（D-089） ===== */
+/* 手機、平板：圖在上，2:1、偏上裁切（保住人臉）；桌機：左邊整張 4:3、右邊題目或經文 */
+.split .hero.short, html.leader .split .hero.short { height: auto; aspect-ratio: 2 / 1; }
+.split .hero.short img { object-position: 50% 30%; }
+@media (min-width: 900px) {
+  .split { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 0 2rem; align-items: start; }
+  .split .hero.short, html.leader .split .hero.short { aspect-ratio: 4 / 3; margin: .8rem 0 0; position: sticky; top: 5.2rem; }
+  .split .hero.short img { object-position: 50% 50%;
+    -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+  .split .hero.short figcaption { right: .8rem; top: .8rem; }
+  .splitmain { min-width: 0; padding-top: .6rem; }
+}
