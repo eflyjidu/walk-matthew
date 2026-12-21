@@ -62,7 +62,9 @@ function view(n, ...kids) {
 function applySettings() { document.documentElement.classList.toggle("noanim", !load("settings").anim); }
 // 圖片（第 3 期；D-068、D-073 A 水彩紙本）：大圖邊緣暈開到紙上、縮圖是暈開的圓；「AI 示意圖」只在關於頁與 LICENSE 說明（D-092，取代規範 v0.6 1.4 的每張圖標示）
 function hero(id, alt, cls = "") {
-  return el("figure", { class: "hero " + cls }, el("img", { src: `img/full/${id}.webp`, alt, decoding: "async" }));
+  // D-096：大圖取不到（離線且尚未存）時改用已預存的縮圖，畫面不會出現破圖
+  return el("figure", { class: "hero " + cls }, el("img", { src: `img/full/${id}.webp`, alt, decoding: "async",
+    on: { error: e => { const i = e.target; if (!i.dataset.fb) { i.dataset.fb = "1"; i.src = `img/thumb/${id}.webp`; } } } }));
 }
 // 段落圖＋內容（BF2）：桌機左邊整張 4:3 圖、右邊內容；手機圖在上（2:1，偏上裁切保住人臉）
 function split(pic, ...kids) {
@@ -368,9 +370,9 @@ function installPart(redraw) {
 }
 function autoLine(total, have) {
   const p = PWA.autoProgress();
-  if (p && p.running) return `正在下載全部圖片供離線使用… ${p.done}／${p.total}`;
-  if (have >= total) return "全部圖片都已存好，沒有網路也能看。";
-  if (p && p.failed) return `有 ${p.failed} 張圖片沒有下載成功；下次連上網路打開 App 時會自動補齊。`;
+  if (p && p.running) return "圖片下載中，請保持網路連線……";
+  if (have >= total) return "全部圖片都已存好，沒有網路也能玩。";
+  if (p && p.failed) return "有些圖片還沒存好，下次連上網路打開 App 時會自動補齊。";
   return null;
 }
 function offlineCard() {
@@ -385,7 +387,7 @@ function offlineCard() {
     const line = autoLine(total, have);
     box.replaceChildren(el("span", {},
       el("p", { class: "small" }, s.ready ? "程式、題目和小圖已存在這台裝置上，沒有網路也能玩。" : "第一次在有網路時打開，會自動把程式、題目和小圖存起來；之後沒有網路也能玩。"),
-      el("p", { class: "small", id: "imgCount" }, `大圖已存 ${have}／${total} 張。` + (PWA.installed() ? "" : `沒安裝時，看過的圖會自動存起來；安裝到主畫面後，會自動把全部圖片（${IMG_MB}）存齊，建議在有 Wi-Fi 時安裝。`)),
+      PWA.installed() ? null : el("p", { class: "small", id: "imgCount" }, `沒安裝時，看過的圖會自動存起來；安裝到主畫面後，會自動把全部圖片（${IMG_MB}）存齊，建議在有 Wi-Fi 時安裝。`),
       el("p", { class: "small", id: "dlMsg", "aria-live": "polite" }, line || ""),
       PWA.installed() ? el("p", { class: "small" }, "已安裝到主畫面。") : installPart(draw)));
   }

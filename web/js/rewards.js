@@ -89,7 +89,7 @@ export async function drawCard(lv, st) {
   grain(x, W, H);
   // 段落圖：上方 4:3，四邊暈開到紙上
   try {
-    const img = await loadImg(`img/full/${lv.image || lv.id}.webp`);
+    const img = await loadImg(`img/full/${lv.image || lv.id}.webp`).catch(() => loadImg(`img/thumb/${lv.image || lv.id}.webp`));   // D-096
     const o = document.createElement("canvas"); o.width = W; o.height = 540; const ox = o.getContext("2d");
     ox.drawImage(img, 0, 0, W, 540);
     ox.globalCompositeOperation = "destination-in";
