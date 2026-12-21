@@ -351,8 +351,7 @@ function settings() {
     toggle("sound", "音效", "答對、答錯、過關、得到書籤卡與徽章時的短音效。關掉後完全不出聲。"),
     el("div", { class: "card setting vol" }, el("span", {}, el("b", {}, "音量"), el("br"),
       el("span", { class: "row" }, ...[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => el("label", { class: "btn opt-radio" + (st.vol === v ? " picked" : "") },
-        el("input", { type: "radio", name: "vol", value: v, checked: st.vol === v, on: { change: () => { const o = load("settings"); o.vol = v; save("settings", o); Snd.play("clear"); settings(); } } }), t)),
-        el("button", { class: "btn", type: "button", on: { click: () => { Snd.play("ok"); Snd.play("perfect", .5); } } }, "試聽")))),
+        el("input", { type: "radio", name: "vol", value: v, checked: st.vol === v, on: { change: () => { const o = load("settings"); o.vol = v; save("settings", o); Snd.play("clear"); settings(); } } }), t))))),  // D-094：拿掉「試聽」；點選小／中／大時本來就會播一聲
     el("h2", {}, "離線使用與安裝"), offlineCard(),
     el("a", { class: "btn ghost cap", href: backTo }, "返回"));
 }
