@@ -360,7 +360,6 @@ function settings() {
 
 // 離線使用與安裝（架構提案 §8；D-079：不設下載按鈕，安裝到主畫面後自動存齊全部大圖）
 function allImageNames() { return [...INDEX.stages.map(s => s.cover), ...INDEX.stages.flatMap(s => s.levels.map(l => l.id))]; }
-const IMG_MB = "約 20 MB";
 // 安裝方式：可直接安裝 → 按鈕；iPhone → 說明；其他 → 瀏覽器選單說明；已安裝 → null
 function installPart(redraw) {
   if (!PWA.SW_ON || PWA.installed()) return null;
@@ -375,12 +374,12 @@ function offlineCard() {
       box.replaceChildren(el("span", {}, el("b", {}, "離線使用"), el("br"), el("span", { class: "small" }, "離線功能只在正式網址啟用；這個預覽頁面需要網路。")));
       return;
     }
-    // D-097：不提圖片下載狀態（沒存到的大圖自動用小圖代替，D-096），只說能不能離線
+    // D-097、D-098：不提圖片、下載、Wi-Fi，只說能不能離線（沒存到的圖自動以縮圖代替，D-096）
     const s = await PWA.status();
     box.replaceChildren(el("span", {},
       el("p", { class: "small" }, s.ready ? "已存在這台裝置上，沒有網路也能玩。" : "第一次在有網路時打開以後，沒有網路也能玩。"),
-      PWA.installed() ? null : el("p", { class: "small", id: "imgCount" }, `安裝到主畫面後，會在背景下載清晰的大圖（${IMG_MB}），建議在有 Wi-Fi 時安裝。`),
-      PWA.installed() ? el("p", { class: "small" }, "已安裝到主畫面。") : installPart(draw)));
+      PWA.installed() ? el("p", { class: "small" }, "已安裝到主畫面。") : el("p", { class: "small", id: "installNote" }, "也可以安裝到主畫面，像 App 一樣從手機桌面打開。"),
+      PWA.installed() ? null : installPart(draw)));
   }
   draw(); PWA.onChange(() => { if (box.isConnected) draw(); });
   return box;
@@ -393,7 +392,7 @@ function homeInstall() {
     if (PWA.installed()) { box.replaceChildren(el("p", { class: "small" }, "已安裝到主畫面。")); return; }   // D-097：不顯示下載進度
     box.hidden = false;
     box.replaceChildren(el("p", {}, el("b", {}, "安裝到主畫面"), el("br"),
-      el("span", { class: "small" }, `像 App 一樣從手機桌面打開，沒有網路也能玩；安裝後會在背景下載清晰的大圖（${IMG_MB}，建議連 Wi-Fi）。`)), installPart(draw));
+      el("span", { class: "small" }, "像 App 一樣從手機桌面打開，沒有網路也能玩。")), installPart(draw));
   }
   draw(); PWA.onChange(() => { if (box.isConnected) draw(); });
   return box;
@@ -417,7 +416,7 @@ function about() {
     sec("插圖", p("插圖為 AI 示意圖：由 AI 繪圖工具依編者撰寫的描述繪製，再由編者對照經文檢查。只是幫助想像的示意，不代表歷史上的真實樣貌。")),
     sec("使用統計", p("本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及闖關、自由行、帶領者模式開始與完成，得到書籤卡、徽章、證書，下載圖片、列印證書等功能被使用的次數。不使用 cookie，不記錄個人身分、分數或作答內容。離線遊玩時不會回報。")),
     sec("隱私", p("遊戲沒有帳號。進度、星星、通關次數、錯題本、收藏和設定只存在您自己的瀏覽器裡，不會上傳。換手機、換瀏覽器或清除瀏覽器資料時，這些紀錄會消失。")),
-    sec("離線使用", p("打開過一次以後，遊戲會存在裝置上，沒有網路也能玩；還沒存到的大圖會先用小圖代替。把遊戲安裝到主畫面後，會在背景下載清晰的大圖（約 20 MB）。"), link("#/settings", "btn cap", "前往設定：離線使用與安裝")),
+    sec("離線使用", p("打開過一次以後，遊戲會存在這台裝置上，沒有網路也能玩。也可以安裝到主畫面，像 App 一樣從手機桌面打開。"), link("#/settings", "btn cap", "前往設定：離線使用與安裝")),
     sec("來源與授權",
       p("程式以 MIT 授權公開於 GitHub（", el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, "github.com/eflyjidu/walk-matthew"), "）；其餘各部分依下列各自的授權，詳見 repo 中的 LICENSE 檔："),
       el("ul", {},

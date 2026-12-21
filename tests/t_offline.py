@@ -75,8 +75,8 @@ with sync_playwright() as p:
     page.goto(BASE + "index.html#/about"); page.wait_for_selector(".about"); ok(True, "離線：以 index.html 開啟關於頁")
     ctx.set_offline(False)
     # 4. D-079：沒有「下載全部」按鈕；安裝（appinstalled）後自動存齊全部大圖
-    go(page, "#/settings"); page.wait_for_selector("#imgCount")
-    ok("／115" not in page.locator("main").inner_text() and "在背景下載清晰的大圖" in page.locator("#imgCount").inner_text(), "設定：不顯示張數，只用白話說明（D-096、D-097）")
+    go(page, "#/settings"); page.wait_for_selector("#offline .small")
+    ok("／115" not in page.locator("main").inner_text() and not any(k in page.locator("main").inner_text() for k in ("Wi-Fi", "大圖", "小圖", "MB")), "設定：不提張數、大圖小圖、Wi-Fi（D-096～D-098）")
     ok(page.locator("#dlAll").count() == 0, "設定：沒有「下載全部圖片」按鈕（D-079）")
     ok(page.locator("#installHow, #installBtn").count() == 1, "設定：有安裝方式")
     go(page, "#/"); page.wait_for_selector("h1.title")
