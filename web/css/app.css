@@ -664,3 +664,10 @@ a.pass:hover { border-color: var(--accent); }
   background: var(--pbg); color: var(--pfg); font: 700 .85rem var(--sans, system-ui); }
 .passhead { display: inline-flex; align-items: center; gap: .35rem; }
 .passhead img { width: 1.35rem; height: 1.35rem; }
+
+/* ===== BG34（D-103）：「用通關免答」縮小約 1/3、顏色放淡，不搶答案的風頭 ===== */
+.btn.passbtn, .ldbtns .btn.passbtn { gap: .3rem; min-height: 32px; margin: .9rem 0 0; padding: 0 .3rem 0 .6rem; border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent); font-size: .82rem; letter-spacing: .02em; color: var(--muted); box-shadow: none; }
+.btn.passbtn::before { width: .9rem; height: .9rem; }
+.btn.passbtn .pleft { min-width: 2rem; height: 1.35rem; padding: 0 .4rem; font-size: .72rem; }
+.btn.passbtn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }

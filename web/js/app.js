@@ -340,6 +340,8 @@ async function wrongPage() {
     clearBtn, link("#/", "btn ghost cap", "回首頁"));
 }
 
+// 重畫同一頁但停在原來的位置（D-103：設定頁點選項後不跳回最上面）
+function stay(draw) { const y = window.scrollY; draw(); window.scrollTo(0, y); }
 // 設定（D-067、D-068）
 function settings() {
   const st = load("settings");
@@ -354,12 +356,12 @@ function settings() {
     toggle("sound", "音效", "答對、答錯、過關、得到書籤卡與徽章時的短音效。關掉後完全不出聲。"),
     // D-101：音量、通關改用膠囊選項（同自由行），不再是方形框
     el("div", { class: "card setting choose vol" }, el("b", {}, "音量"),
-      U.pills("vol", [[1, "小"], [2, "中"], [3, "大"]], st.vol, v => { const o = load("settings"); o.vol = Number(v); save("settings", o); Snd.play("clear"); settings(); })),  // D-094：點選時本來就會播一聲
+      U.pills("vol", [[1, "小"], [2, "中"], [3, "大"]], st.vol, v => { const o = load("settings"); o.vol = Number(v); save("settings", o); Snd.play("clear"); stay(settings); })),  // D-094：點選時本來就會播一聲
     el("div", { class: "card setting choose", id: "passSet" }, el("b", { class: "passhead" }, el("img", { src: "img/ui/star-full.webp", alt: "" }), "通關"),
       el("p", { class: "small" }, "遇到不會的題目，可以按「★ 用通關免答」，這一題直接算答對。設 0 次就是不用通關；用了通關的那一局，不會得到三顆星和金句書籤卡。"),
       el("span", { class: "small" }, "每一局開始時有幾次："),
       U.pills("pass", [0, 1, 2, 3].map(v => [v, `${v} 次`]),
-        passCount(), v => { const o = load("settings"); o.pass = Number(v); save("settings", o); Snd.play("tap"); settings(); })),   // D-100、D-101
+        passCount(), v => { const o = load("settings"); o.pass = Number(v); save("settings", o); Snd.play("tap"); stay(settings); })),   // D-100、D-101
     // D-099：拿掉「離線使用與安裝」（離線不必設定；安裝在頁首「安裝」鈕）
     el("a", { class: "btn ghost cap", href: backTo }, "返回"));
 }
