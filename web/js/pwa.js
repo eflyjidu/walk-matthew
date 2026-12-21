@@ -19,9 +19,23 @@ export function init() {
   const had = !!navigator.serviceWorker.controller;
   let want = false, done = false;
   const calm = () => /^(#\/?)?(map|settings|about|collection|wrong|s\/\d)?$/.test(location.hash);
-  const reload = () => { if (done) return; done = true; location.reload(); };
+  // D-095：換新後顯示一次「已更新到新版」（重新載入前記號，載入後讀到就提示並清除）
+  const reload = () => { if (done) return; done = true; try { localStorage.setItem("wm-updated", "1"); } catch (e) { /* 略過 */ } location.reload(); };
+  try { if (localStorage.getItem("wm-updated")) { localStorage.removeItem("wm-updated"); updatedToast(); } } catch (e) { /* 略過 */ }
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (!had) return; want = true; if (calm()) reload(); });
   window.addEventListener("hashchange", () => { if (want && calm()) reload(); });
+}
+
+// 「已更新到新版」小提示（D-095）：畫面上方，約 4 秒後淡出；點一下也會關掉
+function updatedToast() {
+  const show = () => {
+    const t = document.createElement("div");
+    t.id = "updToast"; t.className = "toast"; t.setAttribute("role", "status"); t.textContent = "已更新到新版";
+    t.addEventListener("click", () => t.remove());
+    document.body.append(t);
+    setTimeout(() => t.classList.add("out"), 4000); setTimeout(() => t.remove(), 4800);
+  };
+  if (document.body) show(); else addEventListener("DOMContentLoaded", show, { once: true });
 }
 
 // 自動下載全部大圖（D-079）

@@ -627,3 +627,11 @@ html.leader .btn.cap { font-size: 1.2rem; min-height: 60px; }
   box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 38%, transparent); }
 .actrow .btn.primary:active, .nextbtn:active, .btn.cap.primary:active:not(:disabled) { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 38%, transparent); }
 .actrow .btn.primary:hover:not(:disabled), .nextbtn:hover, .btn.cap.primary:hover:not(:disabled) { filter: none; background: color-mix(in srgb, var(--accent) 38%, #FFF8EC); }
+
+/* ===== BG16（D-095）：換新後的「已更新到新版」小提示 ===== */
+.toast { position: fixed; top: calc(.8rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 2rem);
+  padding: .55rem 1.3rem; border-radius: 999px; border: 2px solid var(--pline); background: #FFFCF6; color: var(--pfg); font: 700 1rem var(--serif); letter-spacing: .04em;
+  box-shadow: 0 6px 18px rgba(60, 40, 20, .18); cursor: pointer; animation: toastin .35s ease-out; transition: opacity .7s, transform .7s; }
+.toast.out { opacity: 0; transform: translate(-50%, -.6rem); }
+@keyframes toastin { from { opacity: 0; transform: translate(-50%, -.6rem); } }
+html.noanim .toast { animation: none; transition: none; }
