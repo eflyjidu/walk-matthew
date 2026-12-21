@@ -76,7 +76,7 @@ with sync_playwright() as p:
     ctx.set_offline(False)
     # 4. D-079：沒有「下載全部」按鈕；安裝（appinstalled）後自動存齊全部大圖
     go(page, "#/settings"); page.wait_for_selector("#imgCount")
-    ok("／115" not in page.locator("main").inner_text() and "看過的圖會自動存起來" in page.locator("#imgCount").inner_text(), "設定：不顯示張數，只用白話說明（D-096）")
+    ok("／115" not in page.locator("main").inner_text() and "在背景下載清晰的大圖" in page.locator("#imgCount").inner_text(), "設定：不顯示張數，只用白話說明（D-096、D-097）")
     ok(page.locator("#dlAll").count() == 0, "設定：沒有「下載全部圖片」按鈕（D-079）")
     ok(page.locator("#installHow, #installBtn").count() == 1, "設定：有安裝方式")
     go(page, "#/"); page.wait_for_selector("h1.title")
@@ -90,9 +90,9 @@ with sync_playwright() as p:
         if img_count(page) >= 115: break
         page.wait_for_timeout(500)
     ok(img_count(page) == 115, "安裝後自動下載：115 張存齊")
-    go(page, "#/settings"); page.wait_for_function("(() => { const e = document.querySelector('#dlMsg'); return !!e && /全部圖片都已存好/.test(e.textContent); })()")
-    ok("／115" not in page.locator("main").inner_text(), "設定：存齊後也不顯示張數（D-096）")
-    ok("全部圖片都已存好" in page.locator("#dlMsg").inner_text(), "設定：顯示「全部圖片都已存好」")
+    go(page, "#/settings"); page.wait_for_selector("#offline .small")
+    t = page.locator("main").inner_text()
+    ok("／115" not in t and "全部圖片" not in t and "沒有網路也能玩" in t, "設定：不提圖片下載狀態，只說能離線（D-097）")
     ctx.set_offline(True)
     go(page, "#/p/01-07"); page.wait_for_function("document.querySelector('.hero:not(.home) img') && document.querySelector('.hero:not(.home) img').complete")
     ok(img_ok(page, ".hero:not(.home) img"), "離線：下載後沒看過的大圖也能顯示")
