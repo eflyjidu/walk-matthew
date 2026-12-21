@@ -75,7 +75,7 @@ with sync_playwright() as p:
     page.goto(BASE + "index.html#/about"); page.wait_for_selector(".about"); ok(True, "離線：以 index.html 開啟關於頁")
     ctx.set_offline(False)
     # 4. D-079：沒有「下載全部」按鈕；安裝（appinstalled）後自動存齊全部大圖
-    go(page, "#/settings"); page.wait_for_selector("#vol, .vol")
+    go(page, "#/settings"); page.wait_for_selector("#passSet")
     t = page.locator("main").inner_text()
     ok("離線使用" not in t and page.locator("#offline, #dlAll").count() == 0, "設定：沒有「離線使用與安裝」（D-099）")
     go(page, "#/"); page.wait_for_selector("h1.title")

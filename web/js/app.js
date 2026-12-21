@@ -34,8 +34,9 @@ async function stage(n) { return STAGES[n] || (STAGES[n] = await getJSON(`data/s
 async function allStages() { return Promise.all(INDEX.stages.map(s => stage(s.n))); }
 // 星星：手繪水彩素材（BE，D-083）；未得的是細線空心星
 function stars(k) { return el("span", { class: "stars", role: "img", "aria-label": `${k} 顆星` }, ...[1, 2, 3].map(i => el("span", { class: i <= k ? "" : "off" }))); }
+let livePass = null;   // 答題中這一局還剩的通關次數（D-100 續：頁首跟著減少）；不在答題時為 null
 function badge() {
-  document.getElementById("passBadge").textContent = `通關 ${passCount()}`;   // D-100：按鈕，點了到設定
+  document.getElementById("passBadge").textContent = `通關 ${livePass ?? passCount()}`;   // D-100：按鈕，點了到設定
 }
 // 頁首：個人／帶領者切換、安裝鈕（D-082，仿聖經學習遊戲 matthew 的頁首）
 function nav() {
@@ -178,6 +179,7 @@ function startLevel(lv, n) { track("play/level"); play(G.newRound(lv, n)); }
 
 // 答題（闖關與自由行共用）
 function play(round) {
+  livePass = round.passLeft;
   const q = round.qs[round.i]; const n = round.qs.length;
   const box = el("div", { class: "answers", "data-type": q.type }); const fb = el("div", {}); const actions = el("div", {});
   const free = round.mode === "free";
@@ -199,7 +201,7 @@ function play(round) {
   }
   function next() { round.i += 1; if (round.i < n) play(round); else (free ? freeResult : result)(round); }
   const passBtn = round.passLeft > 0 || round.usedPass ? el("button", { class: "btn passbtn", type: "button", disabled: round.passLeft <= 0,
-    on: { click: () => { if (!answered && G.usePass(round)) done({ correct: true, answer: firstAnswer(q) }, true); } } }, `用通關免答（這局還有 ${round.passLeft} 次）`) : null;
+    on: { click: () => { if (!answered && G.usePass(round)) { livePass = round.passLeft; badge(); done({ correct: true, answer: firstAnswer(q) }, true); } } } }, `用通關免答（這局還有 ${round.passLeft} 次）`) : null;
   if (passBtn) actions.append(passBtn);
   const where = free ? (multi ? `自由行・${round.opt.label}` : `自由行・${q._lt}`) : round.level.title;
   const sn = free ? (multi && round.opt.scope !== "stage" ? q._sn : round.opt.stage || q._sn) : round.stageN;
@@ -233,6 +235,7 @@ function burst() {
 
 // 結算（闖關）
 function result(round) {
+  livePass = null;
   const r = G.finish(round); track("finish/level");
   Snd.play(!r.passed ? "retry" : r.perfect ? "perfect" : "clear");
   const lv = round.level; const s = INDEX.stages[round.stageN - 1];
@@ -293,6 +296,7 @@ async function startFree(f) {
   play(G.newFreeRound(pool, { scope: f.scope, n: f.n, label, stage: st }));
 }
 function freeResult(round) {
+  livePass = null;
   const r = G.finishFree(round); R.markToday(); track("finish/free-" + round.opt.scope); Snd.play(r.perfect ? "perfect" : "clear");
   view(round.opt.stage, el("div", { class: "resulthead" }, r.perfect ? burst() : null, el("h1", { class: "center" }, r.perfect ? "全部答對！" : "完成")),
     el("p", { class: "center big2" + (r.perfect ? " rise" : "") }, `答對 ${r.correct} / ${r.n} 題`),
@@ -348,13 +352,13 @@ function settings() {
     toggle("showVerses", "進入關卡時先列出該關經文", "關掉後，點選關卡就直接開始答題，不先顯示經文。"),
     toggle("anim", "答對與過關的小動畫", "關掉後，畫面不會有跳動或彩色小點。"),
     toggle("sound", "音效", "答對、答錯、過關、得到書籤卡與徽章時的短音效。關掉後完全不出聲。"),
-    el("div", { class: "card setting vol" }, el("span", {}, el("b", {}, "音量"), el("br"),
-      el("span", { class: "row" }, ...[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => el("label", { class: "btn opt-radio" + (st.vol === v ? " picked" : "") },
-        el("input", { type: "radio", name: "vol", value: v, checked: st.vol === v, on: { change: () => { const o = load("settings"); o.vol = v; save("settings", o); Snd.play("clear"); settings(); } } }), t))))),  // D-094：拿掉「試聽」；點選小／中／大時本來就會播一聲
-    el("div", { class: "card setting vol", id: "passSet" }, el("span", {}, el("b", {}, "通關"), el("br"),
-      el("span", { class: "small" }, "遇到不會的題目，可以按「用通關免答」，這一題直接算答對。這裡設定每一局最多可以用幾次；選 0 就是不用通關。用了通關的那一局，不會得到三顆星和金句書籤卡。"), el("br"),
-      el("span", { class: "row" }, ...[0, 1, 2, 3].map(v => el("label", { class: "btn opt-radio" + (passCount() === v ? " picked" : "") },
-        el("input", { type: "radio", name: "pass", value: v, checked: passCount() === v, on: { change: () => { const o = load("settings"); o.pass = v; save("settings", o); Snd.play("tap"); settings(); } } }), String(v)))))),   // D-100
+    // D-101：音量、通關改用膠囊選項（同自由行），不再是方形框
+    el("div", { class: "card setting choose vol" }, el("b", {}, "音量"),
+      U.pills("vol", [[1, "小"], [2, "中"], [3, "大"]], st.vol, v => { const o = load("settings"); o.vol = Number(v); save("settings", o); Snd.play("clear"); settings(); })),  // D-094：點選時本來就會播一聲
+    el("div", { class: "card setting choose", id: "passSet" }, el("b", {}, "通關"),
+      el("p", { class: "small" }, "遇到不會的題目，可以按「用通關免答」，這一題直接算答對。這裡設定每一局最多可以用幾次；用了通關的那一局，不會得到三顆星和金句書籤卡。"),
+      U.pills("pass", [0, 1, 2, 3].map(v => [v, v ? el("span", { class: "pstars", "aria-label": `${v} 次` }, ...Array.from({ length: v }, () => el("img", { src: "img/ui/star-full.webp", alt: "" }))) : "不用"]),
+        passCount(), v => { const o = load("settings"); o.pass = Number(v); save("settings", o); Snd.play("tap"); settings(); })),   // D-100、D-101
     // D-099：拿掉「離線使用與安裝」（離線不必設定；安裝在頁首「安裝」鈕）
     el("a", { class: "btn ghost cap", href: backTo }, "返回"));
 }
@@ -416,6 +420,7 @@ function about() {
 const ctx = () => ({ el, txt, scripture, hero, split, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer, giveUp });
 let backTo = "#/";   // 設定頁的「返回」：回到進設定前的畫面（試玩頁內 history.back() 可能無效）
 async function route() {
+  livePass = null;
   stopTimer(); document.documentElement.classList.remove("leader");
   if (!/^#\/?settings$/.test(location.hash)) backTo = location.hash || "#/";
   try {

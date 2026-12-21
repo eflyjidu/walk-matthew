@@ -640,3 +640,14 @@ html.noanim .toast { animation: none; transition: none; }
 a.pass { text-decoration: none; color: var(--ink); cursor: pointer; }
 a.pass:hover { border-color: var(--accent); }
 #passSet .row { flex-wrap: wrap; margin-top: .5rem; }
+
+/* ===== BG32（D-101）：設定頁音量、通關改膠囊選項；通關用星星表示次數 ===== */
+.setting.choose { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; }
+.setting.choose .small { margin: 0; }
+.setting.choose .pill { min-width: 4.6rem; font: 700 1rem var(--serif); }
+.pstars { display: inline-flex; gap: .15rem; align-items: center; }
+.pstars img { width: 1.15rem; height: 1.15rem; display: block; }
+.pill.on .pstars img { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .9)); }
+#passSet .pills { gap: .35rem; }
+#passSet .pill { min-width: 0; padding: 0 .75rem; white-space: nowrap; }
+.pstars img { width: 1.05rem; height: 1.05rem; }
