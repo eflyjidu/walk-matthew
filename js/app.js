@@ -34,8 +34,9 @@ async function stage(n) { return STAGES[n] || (STAGES[n] = await getJSON(`data/s
 async function allStages() { return Promise.all(INDEX.stages.map(s => stage(s.n))); }
 // 星星：手繪水彩素材（BE，D-083）；未得的是細線空心星
 function stars(k) { return el("span", { class: "stars", role: "img", "aria-label": `${k} 顆星` }, ...[1, 2, 3].map(i => el("span", { class: i <= k ? "" : "off" }))); }
+let livePass = null;   // 答題中這一局還剩的通關次數（D-100 續：頁首跟著減少）；不在答題時為 null
 function badge() {
-  document.getElementById("passBadge").replaceChildren(el("img", { src: "img/ui/star-full.webp", alt: "", width: 20, height: 20 }), el("span", { class: "pw" }, "通關 "), `×${passCount()}`);
+  document.getElementById("passBadge").textContent = `通關 ${livePass ?? passCount()}`;   // D-100：按鈕，點了到設定
 }
 // 頁首：個人／帶領者切換、安裝鈕（D-082，仿聖經學習遊戲 matthew 的頁首）
 function nav() {
@@ -107,7 +108,7 @@ function home() {
       hcard("#/map", cur.color, "開始闖關", "七個階段依序開放，從耶穌降生一路走到復活。", `第 ${cur.n} 階段・已過關 ${G.stageCleared(cur)}／${cur.levels.length}`),
       hcard("#/free", INDEX.stages[1].color, "自由行", "不必解鎖，任選一關、一個階段或全書。", "5／8／10 題"),
       hcard("#/wrong", INDEX.stages[5].color, "錯題本", "看答錯過的題目，再練一次；答對就移出。", `${nw} 題`)),
-    el("p", { class: "small" }, `第一次玩有 3 次通關（可免答一題）；一局全靠自己答對，就多送 1 次（最多 9 次）。`),
+    passCount() ? el("p", { class: "small" }, `每一局有 ${passCount()} 次通關：遇到不會的題目可以免答。次數可以在「設定」裡調整。`) : null,
     el("a", { href: "#/collection", class: "collstrip" }, el("b", {}, "收藏"),
       el("span", {}, el("img", { src: "img/ui/star-full.webp", alt: "", width: 20, height: 20 }), `書籤卡 ${R.cardCount()}／108`),
       el("span", {}, `徽章 ${R.badgeCount()}／7`), el("span", { class: "go" }, "打開收藏")),
@@ -178,6 +179,7 @@ function startLevel(lv, n) { track("play/level"); play(G.newRound(lv, n)); }
 
 // 答題（闖關與自由行共用）
 function play(round) {
+  livePass = round.passLeft;
   const q = round.qs[round.i]; const n = round.qs.length;
   const box = el("div", { class: "answers", "data-type": q.type }); const fb = el("div", {}); const actions = el("div", {});
   const free = round.mode === "free";
@@ -196,12 +198,11 @@ function play(round) {
     Snd.play(viaPass ? "pass" : correct ? "ok" : "bad");
     if (correct && !viaPass) cheer(box);
     actions.replaceChildren(el("button", { class: "btn primary nextbtn", type: "button", on: { click: next } }, round.i + 1 < n ? "下一題" : "看結果"));
-    badge();
   }
   function next() { round.i += 1; if (round.i < n) play(round); else (free ? freeResult : result)(round); }
-  const passBtn = el("button", { class: "btn passbtn", type: "button", disabled: passCount() <= 0,
-    on: { click: () => { if (!answered && G.usePass(round)) done({ correct: true, answer: firstAnswer(q) }, true); } } }, `用通關免答（剩 ${passCount()} 次）`);
-  actions.append(passBtn);
+  const passBtn = round.passLeft > 0 || round.usedPass ? el("button", { class: "btn passbtn", type: "button", disabled: round.passLeft <= 0,
+    on: { click: () => { if (!answered && G.usePass(round)) { livePass = round.passLeft; badge(); done({ correct: true, answer: firstAnswer(q) }, true); } } } }, "用通關免答", el("span", { class: "pleft" }, `剩 ${round.passLeft}`)) : null;   // D-102：膠囊按鈕
+  if (passBtn) actions.append(passBtn);
   const where = free ? (multi ? `自由行・${round.opt.label}` : `自由行・${q._lt}`) : round.level.title;
   const sn = free ? (multi && round.opt.scope !== "stage" ? q._sn : round.opt.stage || q._sn) : round.stageN;
   // 混出多關時用階段封面（段落圖會透露是哪個故事）
@@ -234,6 +235,7 @@ function burst() {
 
 // 結算（闖關）
 function result(round) {
+  livePass = null;
   const r = G.finish(round); track("finish/level");
   Snd.play(!r.passed ? "retry" : r.perfect ? "perfect" : "clear");
   const lv = round.level; const s = INDEX.stages[round.stageN - 1];
@@ -244,7 +246,6 @@ function result(round) {
     el("div", { class: "big" + (r.passed ? " rise" : "") }, stars(r.stars)),
     el("p", { class: "center" }, `答對 ${r.correct} / ${r.n} 題`, round.usedPass ? "（含通關）" : ""),
     ...R.resultRewards(ctx(), round, r),
-    r.gained ? el("p", { class: "center" }, "全靠自己答對，通關 +1 次") : null,
     !r.passed ? el("p", { class: "center small" }, `答對 ${r.n - 1} 題以上就能過關。可以先再讀一次經文。`) : null,
     r.added ? el("p", { class: "center small" }, `答錯的 ${r.added} 題已放進錯題本。`) : null,
     nextOpen ? el("p", { class: "center" }, `第 ${s.n + 1} 階段「${INDEX.stages[s.n].name}」已開放。`) : null,
@@ -271,7 +272,7 @@ async function freePage() {
         f.scope === "wrong" ? el("p", { class: "small" }, nw ? `錯題本有 ${nw} 題。練習答錯過的題目；答對（未用通關）就從錯題本移出。` : "錯題本目前是空的：答錯的題目會自動放進來。") : null),
       U.box("題數", INDEX.stages[1].color, "不先顯示經文、不計關卡星。", U.pills("n", G.FREE_COUNTS.map(k => [k, `${k} 題`]), f.n, v => { f.n = Number(v); draw(); })),
       ),
-      el("p", { class: "passnote" }, el("img", { src: "img/ui/star-full.webp", alt: "", width: 20, height: 20 }), `通關 ${passCount()} 次（可免答一題）・一局全靠自己答對，再送 1 次`),
+      passCount() ? el("p", { class: "passnote" }, el("img", { src: "img/ui/star-full.webp", alt: "", width: 20, height: 20 }), `每一局可用通關 ${passCount()} 次（遇到不會的題目可免答）`) : null,
       U.actionRow(link("#/", "btn", "回首頁"), el("button", { class: "btn primary", type: "button", disabled: f.scope === "wrong" && !nw, on: { click: () => startFree(f) } }, "開始")));
   }
   view(null, el("h1", { class: "title" }, "自由行"), el("p", { class: "sub" }, "所有階段都開放，不必先解鎖：任選一關、一個階段、全書，或練習錯題本。"), body);
@@ -295,11 +296,11 @@ async function startFree(f) {
   play(G.newFreeRound(pool, { scope: f.scope, n: f.n, label, stage: st }));
 }
 function freeResult(round) {
+  livePass = null;
   const r = G.finishFree(round); R.markToday(); track("finish/free-" + round.opt.scope); Snd.play(r.perfect ? "perfect" : "clear");
   view(round.opt.stage, el("div", { class: "resulthead" }, r.perfect ? burst() : null, el("h1", { class: "center" }, r.perfect ? "全部答對！" : "完成")),
     el("p", { class: "center big2" + (r.perfect ? " rise" : "") }, `答對 ${r.correct} / ${r.n} 題`),
     el("p", { class: "center small" }, `自由行・${round.opt.label}`, round.usedPass ? "（含通關）" : ""),
-    r.gained ? el("p", { class: "center" }, "全靠自己答對，通關 +1 次") : null,
     r.added ? el("p", { class: "center small" }, `答錯的 ${r.added} 題已放進錯題本。`) : null,
     r.removed ? el("p", { class: "center small" }, `答對的 ${r.removed} 題已從錯題本移出。`) : null,
     el("div", { class: "actrow" },
@@ -339,6 +340,8 @@ async function wrongPage() {
     clearBtn, link("#/", "btn ghost cap", "回首頁"));
 }
 
+// 重畫同一頁但停在原來的位置（D-103：設定頁點選項後不跳回最上面）
+function stay(draw) { const y = window.scrollY; draw(); window.scrollTo(0, y); }
 // 設定（D-067、D-068）
 function settings() {
   const st = load("settings");
@@ -351,9 +354,14 @@ function settings() {
     toggle("showVerses", "進入關卡時先列出該關經文", "關掉後，點選關卡就直接開始答題，不先顯示經文。"),
     toggle("anim", "答對與過關的小動畫", "關掉後，畫面不會有跳動或彩色小點。"),
     toggle("sound", "音效", "答對、答錯、過關、得到書籤卡與徽章時的短音效。關掉後完全不出聲。"),
-    el("div", { class: "card setting vol" }, el("span", {}, el("b", {}, "音量"), el("br"),
-      el("span", { class: "row" }, ...[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => el("label", { class: "btn opt-radio" + (st.vol === v ? " picked" : "") },
-        el("input", { type: "radio", name: "vol", value: v, checked: st.vol === v, on: { change: () => { const o = load("settings"); o.vol = v; save("settings", o); Snd.play("clear"); settings(); } } }), t))))),  // D-094：拿掉「試聽」；點選小／中／大時本來就會播一聲
+    // D-101：音量、通關改用膠囊選項（同自由行），不再是方形框
+    el("div", { class: "card setting choose vol" }, el("b", {}, "音量"),
+      U.pills("vol", [[1, "小"], [2, "中"], [3, "大"]], st.vol, v => { const o = load("settings"); o.vol = Number(v); save("settings", o); Snd.play("clear"); stay(settings); })),  // D-094：點選時本來就會播一聲
+    el("div", { class: "card setting choose", id: "passSet" }, el("b", { class: "passhead" }, el("img", { src: "img/ui/star-full.webp", alt: "" }), "通關"),
+      el("p", { class: "small" }, "遇到不會的題目，可以按「★ 用通關免答」，這一題直接算答對。設 0 次就是不用通關；用了通關的那一局，不會得到三顆星和金句書籤卡。"),
+      el("span", { class: "small" }, "每一局開始時有幾次："),
+      U.pills("pass", [0, 1, 2, 3].map(v => [v, `${v} 次`]),
+        passCount(), v => { const o = load("settings"); o.pass = Number(v); save("settings", o); Snd.play("tap"); stay(settings); })),   // D-100、D-101
     // D-099：拿掉「離線使用與安裝」（離線不必設定；安裝在頁首「安裝」鈕）
     el("a", { class: "btn ghost cap", href: backTo }, "返回"));
 }
@@ -398,7 +406,7 @@ function about() {
     sec("題目與說明", p("關名、題目、選項、一句白話說明與答後說明由編者撰寫（以 AI 協助起草），經程式核對與兩輪獨立 AI 審核。這些文字不是權威解經，僅供參考，請以聖經原文為準。")),
     sec("插圖", p("插圖為 AI 示意圖：由 AI 繪圖工具依編者撰寫的描述繪製，再由編者對照經文檢查。只是幫助想像的示意，不代表歷史上的真實樣貌。")),
     sec("使用統計", p("本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及闖關、自由行、帶領者模式開始與完成，得到書籤卡、徽章、證書，下載圖片、列印證書等功能被使用的次數。不使用 cookie，不記錄個人身分、分數或作答內容。離線遊玩時不會回報。")),
-    sec("隱私", p("遊戲沒有帳號。進度、星星、通關次數、錯題本、收藏和設定只存在您自己的瀏覽器裡，不會上傳。換手機、換瀏覽器或清除瀏覽器資料時，這些紀錄會消失。")),
+    sec("隱私", p("遊戲沒有帳號。進度、星星、錯題本、收藏和設定只存在您自己的瀏覽器裡，不會上傳。換手機、換瀏覽器或清除瀏覽器資料時，這些紀錄會消失。")),
     sec("離線使用", p("打開過一次以後，遊戲會存在這台裝置上，沒有網路也能玩。")),
     sec("來源與授權",
       p("程式以 MIT 授權公開於 GitHub（", el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, "github.com/eflyjidu/walk-matthew"), "）；其餘各部分依下列各自的授權，詳見 repo 中的 LICENSE 檔："),
@@ -415,6 +423,7 @@ function about() {
 const ctx = () => ({ el, txt, scripture, hero, split, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer, giveUp });
 let backTo = "#/";   // 設定頁的「返回」：回到進設定前的畫面（試玩頁內 history.back() 可能無效）
 async function route() {
+  livePass = null;
   stopTimer(); document.documentElement.classList.remove("leader");
   if (!/^#\/?settings$/.test(location.hash)) backTo = location.hash || "#/";
   try {

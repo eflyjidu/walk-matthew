@@ -1,6 +1,6 @@
 // 帶領者模式（規格 v1.4 第 5.3 節；D-016、D-021、D-027、D-070；畫面比照個人模式 D-084）：同一台投影裝置，各組輪流作答。
 // 範圍與題數同自由行；組數 1～6；每組輪到時才計時（預設 30 秒，可關）；通關由帶領者決定是否開啟。
-// 不影響玩家自己的關卡星、通關次數與錯題本。本檔不含經文。
+// 不影響玩家自己的關卡星與錯題本。本檔不含經文。
 import * as G from "./game.js";
 import { play } from "./sound.js";
 import { track } from "./site.js";
@@ -29,11 +29,11 @@ export function leaderSetup(C) {
         S.scope === "passage" ? U.levelPicker("ld-level", st, S.level, id => { S.level = id; draw(); }) : null),
       U.box("題數", INDEX.stages[1].color, "全部組一起答同一題。", P("n", G.FREE_COUNTS.map(k => [k, `${k} 題`]))),
       U.box("組數", INDEX.stages[2].color, "各組輪流在同一個畫面作答。", P("groups", [1, 2, 3, 4, 5, 6].map(k => [k, `${k} 組`]), "wrap6"),
-        el("div", { class: "subopt" }, el("span", { class: "small" }, "通關（每組整場可免答一題，不影響個人通關次數）"), P("pass", [["false", "不開啟"], ["true", "開啟・每組 1 次"]], "sm"))),
+        el("div", { class: "subopt" }, el("span", { class: "small" }, "通關（每組整場可免答一題）"), P("pass", [["false", "不開啟"], ["true", "開啟・每組 1 次"]], "sm"))),
       U.box("計時", INDEX.stages[4].color, "只在輪到的那一組作答時計時；時間到算未作答。",
         U.pills("ld-time", [[0, "不計時"], ...SECS.map(k => [k, `${k} 秒`])], timeVal, v => { v = Number(v); S.timed = v > 0; if (v) S.secs = v; draw(); })),
       ),
-      el("p", { class: "small" }, "答完畫面就遮住，別組看不到；全部作答後一起公布。每題換一組先答。這裡的成績不會算進個人的關卡星、通關次數與錯題本。"),
+      el("p", { class: "small" }, "答完畫面就遮住，別組看不到；全部作答後一起公布。每題換一組先答。這裡的成績不會算進個人的關卡星與錯題本。"),
       U.actionRow(el("a", { href: "#/", class: "btn" }, "回首頁"), el("button", { class: "btn primary", type: "button", on: { click: () => start(C) } }, "開始")));
   }
   view(null, el("h1", { class: "title" }, "帶領者模式"), el("p", { class: "sub" }, "投影給小組或主日學一起玩：選好範圍和組數，就可以開始。"), body);

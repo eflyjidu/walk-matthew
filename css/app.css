@@ -635,3 +635,39 @@ html.leader .btn.cap { font-size: 1.2rem; min-height: 60px; }
 .toast.out { opacity: 0; transform: translate(-50%, -.6rem); }
 @keyframes toastin { from { opacity: 0; transform: translate(-50%, -.6rem); } }
 html.noanim .toast { animation: none; transition: none; }
+
+/* ===== BG31（D-100）：頁首「通關 n」改成按鈕（點了到設定）===== */
+a.pass { text-decoration: none; color: var(--ink); cursor: pointer; }
+a.pass:hover { border-color: var(--accent); }
+#passSet .row { flex-wrap: wrap; margin-top: .5rem; }
+
+/* ===== BG32（D-101）：設定頁音量、通關改膠囊選項；通關用星星表示次數 ===== */
+.setting.choose { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; }
+.setting.choose .small { margin: 0; }
+.setting.choose .pill { min-width: 4.6rem; font: 700 1rem var(--serif); }
+.pstars { display: inline-flex; gap: .15rem; align-items: center; }
+.pstars img { width: 1.15rem; height: 1.15rem; display: block; }
+.pill.on .pstars img { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .9)); }
+#passSet .pills { gap: .35rem; }
+#passSet .pill { min-width: 0; padding: 0 .75rem; white-space: nowrap; }
+.pstars img { width: 1.05rem; height: 1.05rem; }
+
+/* ===== BG33（D-102）：「用通關免答」改成膠囊按鈕（星星＋文字＋剩餘次數圓章）；設定頁通關標題加星星、選項用數字 ===== */
+.btn.passbtn, .ldbtns .btn.passbtn { display: inline-flex; align-items: center; gap: .45rem; width: auto; min-height: 46px; margin: 1rem 0 0; padding: 0 .55rem 0 .9rem;
+  border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 999px; background: rgba(255, 252, 246, .92);
+  color: var(--pfg); font: 700 1rem var(--serif); letter-spacing: .03em; text-decoration: none; box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 18%, transparent); cursor: pointer; }
+.btn.passbtn::before { content: ""; width: 1.25rem; height: 1.25rem; flex: none; background: url(../img/ui/star-full.webp) center / contain no-repeat; }
+.btn.passbtn:hover:not(:disabled) { border-style: solid; color: var(--pfg); background: var(--pbg); }
+.btn.passbtn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
+.btn.passbtn:disabled { opacity: .45; box-shadow: none; cursor: default; }
+.btn.passbtn .pleft { display: inline-grid; place-items: center; min-width: 2.6rem; height: 1.8rem; padding: 0 .5rem; border-radius: 999px;
+  background: var(--pbg); color: var(--pfg); font: 700 .85rem var(--sans, system-ui); }
+.passhead { display: inline-flex; align-items: center; gap: .35rem; }
+.passhead img { width: 1.35rem; height: 1.35rem; }
+
+/* ===== BG34（D-103）：「用通關免答」縮小約 1/3、顏色放淡，不搶答案的風頭 ===== */
+.btn.passbtn, .ldbtns .btn.passbtn { gap: .3rem; min-height: 32px; margin: .9rem 0 0; padding: 0 .3rem 0 .6rem; border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--accent) 35%, transparent); font-size: .82rem; letter-spacing: .02em; color: var(--muted); box-shadow: none; }
+.btn.passbtn::before { width: .9rem; height: .9rem; }
+.btn.passbtn .pleft { min-width: 2rem; height: 1.35rem; padding: 0 .4rem; font-size: .72rem; }
+.btn.passbtn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }

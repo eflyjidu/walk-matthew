@@ -1,5 +1,5 @@
-// 出題、抽題、計分、通關、關卡星（規格 v1.3 第 5、7 節；D-015～D-017、D-021、D-022、D-024、D-031、T3）
-import { load, save, PASS_MAX } from "./store.js";
+// 出題、抽題、計分、通關、關卡星（規格 v1.3 第 5、7 節；D-015～D-017、D-021、D-022、D-024、D-031、T3；通關 D-100）
+import { load, save, passCount } from "./store.js";
 
 export const ROUND = 5;          // 闖關每關固定 5 題
 export const FREE_COUNTS = [5, 8, 10];   // 自由行可選題數（D-024），預設 5
@@ -53,12 +53,12 @@ export function tag(level, stageN) { return level.items.map(w => ({ ...w, _lid: 
 
 // 闖關一局
 export function newRound(level, stageN) {
-  return { mode: "level", level, stageN, qs: draw(tag(level, stageN), ROUND, 2), i: 0, results: [], usedPass: false };
+  return { mode: "level", level, stageN, qs: draw(tag(level, stageN), ROUND, 2), i: 0, results: [], usedPass: false, passLeft: passCount() };
 }
 // 自由行一局：opt = { scope: "passage"|"stage"|"book"|"wrong", n, label, ... }
 export function newFreeRound(pool, opt) {
   const n = Math.min(opt.n, pool.length);
-  return { mode: "free", opt, qs: draw(pool, n, Math.floor(opt.n / 2)), i: 0, results: [], usedPass: false };
+  return { mode: "free", opt, qs: draw(pool, n, Math.floor(opt.n / 2)), i: 0, results: [], usedPass: false, passLeft: passCount() };
 }
 
 function updateWrong(round) {
@@ -73,11 +73,7 @@ function updateWrong(round) {
   save("wrong", wrong);
   return { added, removed };
 }
-function bonus(round, perfect) {   // D-016：全靠自己滿分，通關 +1（上限 9）
-  const pass = load("pass");
-  if (perfect && !round.usedPass && pass.n < PASS_MAX) { pass.n += 1; save("pass", pass); return 1; }
-  return 0;
-}
+// D-100：通關改為「每局可用 n 次」（設定 0～3），不再累積、不再滿分加送
 
 // 結算（闖關）：過關＝答錯不超過 1 題（5 題時即答對 4 題以上），通關題算答對（D-021）
 export function finish(round) {
@@ -94,24 +90,21 @@ export function finish(round) {
   if (perfect && first && !round.usedPass) stars = 3;   // ★★★：第一次玩這關就滿分且未用通關
   info.best = Math.max(info.best, stars); info.plays += 1;
   prog.levels[round.level.id] = info; save("progress", prog);
-  const gained = bonus(round, perfect);
   const wb = updateWrong(round);
-  return { n, correct, perfect, passed, stars, best: info.best, gained, first, ...wb };
+  return { n, correct, perfect, passed, stars, best: info.best, first, ...wb };
 }
 // 結算（自由行）：只有通關獎勵，不影響關卡星（D-021、D-024）
 export function finishFree(round) {
   const n = round.qs.length;
   const correct = round.results.filter(r => r === "ok" || r === "pass").length;
   const perfect = correct === n;
-  const gained = bonus(round, perfect);
   const wb = updateWrong(round);
-  return { n, correct, perfect, gained, ...wb };
+  return { n, correct, perfect, ...wb };
 }
 
 export function usePass(round) {
-  const pass = load("pass");
-  if (pass.n <= 0) return false;
-  pass.n -= 1; save("pass", pass); round.usedPass = true; return true;
+  if (!(round.passLeft > 0)) return false;
+  round.passLeft -= 1; round.usedPass = true; return true;
 }
 
 // 階段完成：該階段每一關都至少 ★
