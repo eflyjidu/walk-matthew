@@ -1,2 +1,2 @@
 // 由 tools/build_web.py 產生
-export const VERSION = "491d0c998808";
+export const VERSION = "fee800f09151";

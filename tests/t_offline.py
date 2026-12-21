@@ -81,7 +81,7 @@ with sync_playwright() as p:
     go(page, "#/"); page.wait_for_selector("h1.title")
     ok(page.locator("#navInstall").is_visible() and page.locator("#homeInstall").count() == 0, "首頁：頁首有「安裝」鈕、首頁沒有安裝卡（D-082）")
     page.locator("#navInstall").click(); page.wait_for_selector("#homeInstall")
-    ok("安裝到主畫面" in page.locator("#homeInstall").inner_text() and page.locator("#homeInstall #installHow, #homeInstall #installBtn").count() == 1, "安裝頁：有安裝說明與安裝方式")
+    ok("安裝成 App" in page.locator("#homeInstall").inner_text() and page.locator("#homeInstall #installHow, #homeInstall #installBtn").count() == 1, "安裝頁：有安裝說明與安裝方式")
     ok(not any(k in page.locator("main").inner_text() for k in ("Wi-Fi", "大圖", "小圖", "MB", "／115")), "安裝頁：不提張數、大圖小圖、Wi-Fi（D-096～D-098）")
     page.wait_for_timeout(1500)
     ok(img_count(page) <= 2, "沒安裝時不自動下載全部大圖")
