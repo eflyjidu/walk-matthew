@@ -371,8 +371,14 @@ function allImageNames() { return [...INDEX.stages.map(s => s.cover), ...INDEX.s
 // 安裝方式：可直接安裝 → 按鈕；iPhone → 說明；其他 → 瀏覽器選單說明；已安裝 → null
 function installPart(redraw) {
   if (!PWA.SW_ON || PWA.installed()) return null;
-  if (PWA.canPrompt()) return el("button", { class: "btn primary cap", type: "button", id: "installBtn", on: { click: async () => { if (await PWA.promptInstall()) track("app/install"); if (redraw) redraw(); } } }, "安裝到主畫面");
+  const edgeHow = () => el("p", { class: "small", id: "installHow" }, "Microsoft Edge：請按右上角的「…」，選「應用程式」→「將此網站安裝為應用程式」；也可以按網址列右邊的安裝圖示。");
+  if (PWA.canPrompt()) {
+    const btn = el("button", { class: "btn primary cap", type: "button", id: "installBtn", on: { click: async () => { if (await PWA.promptInstall()) track("app/install"); if (redraw) redraw(); } } }, "安裝成 App");
+    return PWA.isEdge() ? el("div", {}, btn, edgeHow()) : btn;   // D-104：Edge 按鈕沒反應時，照選單路徑也能裝
+  }
   if (PWA.isIOS()) return el("p", { class: "small", id: "installHow" }, "iPhone、iPad：請用 Safari 打開本頁，按下方「分享」按鈕（方框加向上箭頭），再選「加入主畫面」。");
+  // D-104：Edge 不一定會跳出安裝視窗，給 Edge 自己的選單路徑
+  if (PWA.isEdge()) return edgeHow();
   return el("p", { class: "small", id: "installHow" }, "請按瀏覽器右上角的選單（⋮），選「安裝應用程式」或「加到主畫面」。");
 }
 // 首頁的安裝卡（沒安裝時顯示；已安裝且正在下載時顯示進度）
@@ -380,10 +386,10 @@ function homeInstall() {
   if (!PWA.SW_ON) return null;
   const box = el("div", { class: "card install", id: "homeInstall" });
   async function draw() {
-    if (PWA.installed()) { box.replaceChildren(el("p", { class: "small" }, "已安裝到主畫面。")); return; }   // D-097：不顯示下載進度
+    if (PWA.installed()) { box.replaceChildren(el("p", { class: "small" }, "已安裝成 App。")); return; }   // D-097：不顯示下載進度
     box.hidden = false;
-    box.replaceChildren(el("p", {}, el("b", {}, "安裝到主畫面"), el("br"),
-      el("span", { class: "small" }, "像 App 一樣從手機桌面打開，沒有網路也能玩。")), installPart(draw));
+    box.replaceChildren(el("p", {}, el("b", {}, "安裝成 App"), el("br"),
+      el("span", { class: "small" }, "像 App 一樣從電腦或手機的桌面打開，沒有網路也能玩。")), installPart(draw));
   }
   draw(); PWA.onChange(() => { if (box.isConnected) draw(); });
   return box;
@@ -391,7 +397,7 @@ function homeInstall() {
 
 // 安裝頁 #/install（D-082：頁首「安裝」鈕；取代 D-079 的首頁安裝卡）
 function installPage() {
-  view(null, el("h1", {}, "安裝到主畫面"), homeInstall() || el("p", { class: "small" }, "這個瀏覽器不支援安裝。"), link("#/", "btn ghost cap", "回首頁"));
+  view(null, el("h1", {}, "安裝成 App"), homeInstall() || el("p", { class: "small" }, "這個瀏覽器不支援安裝。"), link("#/", "btn ghost cap", "回首頁"));
 }
 
 // 關於（上線管理規範 v1.1 第 7 節；架構提案 §5）
