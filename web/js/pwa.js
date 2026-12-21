@@ -90,6 +90,7 @@ export async function promptInstall() {
   e.prompt(); const r = await e.userChoice.catch(() => ({ outcome: "dismissed" }));
   return r.outcome === "accepted";
 }
+export function isEdge() { return /Edg\//.test(navigator.userAgent); }
 export function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
 
 /** 離線狀態：{ ready: 程式與縮圖已存好, img: 已存大圖張數 } */
