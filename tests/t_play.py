@@ -186,9 +186,8 @@ with sync_playwright() as p:
         n, _ = run_round(page, True, f"{w}px 錯題本練習")
         if n != 4 or ls(page, "wrong")["ids"]: fails.append(f"{w}px 錯題本練習後未移出（{n} 題，剩 {ls(page, 'wrong')['ids']}）")
         if ls(page, "progress") != prog_before: fails.append(f"{w}px 自由行改到關卡星")
-        # 自由行：全書 10 題、階段 8 題、一關 5 題；滿分送通關
+        # 自由行：全書 10 題、階段 8 題、一關 5 題
         for scope, cnt in (("全書", 10), ("一個階段", 8), ("一關", 5)):
-            page.evaluate("localStorage.setItem('wm-pass', JSON.stringify({v:1,n:3}))")
             go(page, "#/free"); page.locator("label", has_text=scope).click(); page.locator("label", has_text=f"{cnt} 題").click()
             if scope != "全書": page.locator(".ldstage", has_text="往耶路撒冷").click()
             if scope == "一關": page.locator(".lvopt").nth(2).click()   # D-087 選關格子：第 3 關
@@ -197,12 +196,18 @@ with sync_playwright() as p:
             if n != cnt or len(set(ids)) != cnt: fails.append(f"{w}px 自由行{scope} 題數 {n}")
             if scope != "全書" and not all(i.startswith("p06") for i in ids): fails.append(f"{w}px 自由行{scope} 範圍不對")
             if scope == "一關" and not all(i.startswith("p0603") for i in ids): fails.append(f"{w}px 自由行選關格子沒有選到第 3 關：{ids[:2]}")
-            if ls(page, "pass")["n"] != 4: fails.append(f"{w}px 自由行滿分未送通關")
-        # 通關：用一次通關
+        # 通關（D-100）：每局可用次數＝設定（預設 3）；用了只扣這一局，設定不變；設 0 就沒有通關鈕；頁首「通關 n」點了到設定
         go(page, "#/p/01-04"); page.get_by_text("讀好了，開始答題").click()
-        before = ls(page, "pass")["n"]
-        page.get_by_text("用通關免答").click()
-        if ls(page, "pass")["n"] != before - 1: fails.append(f"{w}px 通關未扣")
+        if "這局還有 3 次" not in page.locator(".passbtn").inner_text(): fails.append(f"{w}px 通關：開局不是 3 次")
+        page.get_by_text("用通關免答").click(); page.get_by_role("button", name="下一題").click(); page.wait_for_selector(".passbtn")
+        if "這局還有 2 次" not in page.locator(".passbtn").inner_text(): fails.append(f"{w}px 通關：用了一次沒有扣這一局")
+        if (ls(page, "settings") or {}).get("pass", 3) != 3 or page.locator("#passBadge").inner_text().strip() != "通關 3": fails.append(f"{w}px 通關：用了改到設定或頁首")
+        go(page, "#/"); page.locator("#passBadge").click(); page.wait_for_selector("#passSet")
+        page.locator("#passSet label", has_text="0").click(); page.wait_for_timeout(200)
+        if ls(page, "settings").get("pass") != 0 or page.locator("#passBadge").inner_text().strip() != "通關 0": fails.append(f"{w}px 通關：設定 0 沒有生效")
+        go(page, "#/p/01-04"); page.get_by_text("讀好了，開始答題").click(); page.wait_for_selector(".q")
+        if page.locator(".passbtn").count(): fails.append(f"{w}px 通關：設 0 仍有通關鈕")
+        page.evaluate("(() => { const o = JSON.parse(localStorage.getItem('wm-settings')); o.pass = 3; localStorage.setItem('wm-settings', JSON.stringify(o)); })()")
         # 存檔損壞重設
         page.evaluate("localStorage.setItem('wm-progress','{壞掉')"); page.goto(BASE + "#/s/1"); page.reload()
         try: page.wait_for_selector(".levels", timeout=8000)
@@ -233,7 +238,7 @@ with sync_playwright() as p:
         if page.evaluate("async () => (await import('./js/sound.js')).played.length"): fails.append(f"{w}px 關掉音效後仍播放")
         page.goto(BASE + "#/settings"); page.locator("#sound").check()
         # 帶領者模式：3 組、5 題、開啟通關；第 1 組答對、第 2 組答錯、第 3 組用通關；個人存檔不受影響
-        before = {k: ls(page, k) for k in ("progress", "pass", "wrong")}
+        before = {k: ls(page, k) for k in ("progress", "settings", "wrong")}
         go(page, "#/leader"); page.locator("label", has_text="一個階段").click(); page.locator(".ldstage", has_text="反對與天國比喻").click()
         page.locator(".wrap6 label", has_text="3").click(); page.locator("label", has_text="每組 1 次").click()
         page.get_by_role("button", name="開始").click()
@@ -249,7 +254,7 @@ with sync_playwright() as p:
             page.get_by_role("button", name=re.compile("下一題|看總分")).click()
         tot = page.locator(".totals").inner_text()
         if "第 1 組　5 分" not in tot or "第 3 組　1 分" not in tot or "第 2 組　0 分" not in tot: fails.append(f"{w}px 帶領者總分不對：{tot}")
-        if {k: ls(page, k) for k in ("progress", "pass", "wrong")} != before: fails.append(f"{w}px 帶領者改到個人存檔")
+        if {k: ls(page, k) for k in ("progress", "settings", "wrong")} != before: fails.append(f"{w}px 帶領者改到個人存檔")
         # 帶領者：計時（時間到算未作答）
         page.clock.install()
         go(page, "#/leader"); page.locator("label", has_text="一關").click(); page.locator(".wrap6 label", has_text="1").first.click()

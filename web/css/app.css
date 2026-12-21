@@ -635,3 +635,8 @@ html.leader .btn.cap { font-size: 1.2rem; min-height: 60px; }
 .toast.out { opacity: 0; transform: translate(-50%, -.6rem); }
 @keyframes toastin { from { opacity: 0; transform: translate(-50%, -.6rem); } }
 html.noanim .toast { animation: none; transition: none; }
+
+/* ===== BG31（D-100）：頁首「通關 n」改成按鈕（點了到設定）===== */
+a.pass { text-decoration: none; color: var(--ink); cursor: pointer; }
+a.pass:hover { border-color: var(--accent); }
+#passSet .row { flex-wrap: wrap; margin-top: .5rem; }
