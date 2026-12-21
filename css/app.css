@@ -171,7 +171,6 @@ h1 { font-weight: 900; font-size: 1.65rem; line-height: 1.3; }
   mask-image: linear-gradient(#000 55%, transparent 98%), linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-composite: intersect; }
 .hero.short { height: 170px; }
 .hero.cover { height: 210px; }
-.hero figcaption { position: absolute; right: 1.2rem; top: .5rem; font-size: .7rem; color: #fff; background: rgba(40, 30, 20, .45); padding: 0 .4rem; border-radius: 3px; }
 @media (min-width: 720px) { .hero { margin: 0 0 .2rem; height: 300px; } .hero.short { height: 210px; } }
 .dot { width: 72px; height: 72px; object-fit: cover; flex: none;
   -webkit-mask: radial-gradient(circle, #000 54%, transparent 71%); mask: radial-gradient(circle, #000 54%, transparent 71%); }
@@ -597,7 +596,6 @@ h1.title span { display: inline-block; }
   .split .hero.short img { object-position: 50% 50%;
     -webkit-mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     mask-image: linear-gradient(transparent, #000 7%, #000 90%, transparent), linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
-  .split .hero.short figcaption { right: .8rem; top: .8rem; }
   .splitmain { min-width: 0; padding-top: .6rem; }
 }
 /* 階段頁：封面＋階段資訊左右排，關卡格子在下方全寬（D-089） */
@@ -608,3 +606,32 @@ h1.title span { display: inline-block; }
   .split .splitmain .stagetop { margin-top: .4rem; }
   .split + .lvgrid { margin-top: 1.2rem; }
 }
+
+/* ===== BG10（D-091）：單獨一顆的按鈕不再滿版橫條，改成與「回首頁／回闖關地圖」同款的膠囊（置中、依字數寬度） ===== */
+.btn.cap { display: flex; align-items: center; justify-content: center; width: fit-content; min-width: min(100%, 15rem); max-width: 100%;
+  min-height: 52px; margin: 1.1rem auto .4rem; padding: .35rem 1.8rem; border-radius: 999px; font: 700 1.05rem/1.35 var(--serif); letter-spacing: .04em;
+  text-align: center; text-decoration: none; border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); background: rgba(255, 252, 246, .92);
+  color: var(--accent); box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
+.btn.cap.primary { border: 0; background: var(--accent); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 68%, #000); }
+.btn.cap.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); box-shadow: 0 4px 0 color-mix(in srgb, var(--bad) 20%, transparent); }
+.btn.cap:hover:not(:disabled) { filter: brightness(1.06); }
+.btn.cap:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+.btn.cap:disabled { opacity: .45; box-shadow: none; }
+.caprow { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin: 1rem 0 .4rem; }
+.caprow .btn.cap { margin: 0; }
+html.leader .btn.cap { font-size: 1.2rem; min-height: 60px; }
+
+/* ===== BG14（D-093）：主要按鈕改淡色——不再深色實心配白字；淡主色底＋深主色字＋主色框，與白底的次要按鈕仍一眼可分 ===== */
+:root { --pbg: color-mix(in srgb, var(--accent) 30%, #FFF8EC); --pfg: color-mix(in srgb, var(--accent) 88%, #000); --pline: color-mix(in srgb, var(--accent) 62%, transparent); }
+.actrow .btn.primary, .nextbtn, .btn.cap.primary { border: 2px solid var(--pline); background: var(--pbg); color: var(--pfg);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 38%, transparent); }
+.actrow .btn.primary:active, .nextbtn:active, .btn.cap.primary:active:not(:disabled) { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 38%, transparent); }
+.actrow .btn.primary:hover:not(:disabled), .nextbtn:hover, .btn.cap.primary:hover:not(:disabled) { filter: none; background: color-mix(in srgb, var(--accent) 38%, #FFF8EC); }
+
+/* ===== BG16（D-095）：換新後的「已更新到新版」小提示 ===== */
+.toast { position: fixed; top: calc(.8rem + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 50; max-width: calc(100% - 2rem);
+  padding: .55rem 1.3rem; border-radius: 999px; border: 2px solid var(--pline); background: #FFFCF6; color: var(--pfg); font: 700 1rem var(--serif); letter-spacing: .04em;
+  box-shadow: 0 6px 18px rgba(60, 40, 20, .18); cursor: pointer; animation: toastin .35s ease-out; transition: opacity .7s, transform .7s; }
+.toast.out { opacity: 0; transform: translate(-50%, -.6rem); }
+@keyframes toastin { from { opacity: 0; transform: translate(-50%, -.6rem); } }
+html.noanim .toast { animation: none; transition: none; }

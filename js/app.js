@@ -60,9 +60,9 @@ function view(n, ...kids) {
   app.replaceChildren(...kids.filter(k => k !== null && k !== undefined)); window.scrollTo(0, 0); badge(); nav();
 }
 function applySettings() { document.documentElement.classList.toggle("noanim", !load("settings").anim); }
-// 圖片（第 3 期；D-068、D-073 A 水彩紙本）：大圖邊緣暈開到紙上、縮圖是暈開的圓；都標「AI 示意圖」（規範 v0.6 1.4）
+// 圖片（第 3 期；D-068、D-073 A 水彩紙本）：大圖邊緣暈開到紙上、縮圖是暈開的圓；「AI 示意圖」只在關於頁與 LICENSE 說明（D-092，取代規範 v0.6 1.4 的每張圖標示）
 function hero(id, alt, cls = "") {
-  return el("figure", { class: "hero " + cls }, el("img", { src: `img/full/${id}.webp`, alt, decoding: "async" }), el("figcaption", {}, "AI 示意圖"));
+  return el("figure", { class: "hero " + cls }, el("img", { src: `img/full/${id}.webp`, alt, decoding: "async" }));
 }
 // 段落圖＋內容（BF2）：桌機左邊整張 4:3 圖、右邊內容；手機圖在上（2:1，偏上裁切保住人臉）
 function split(pic, ...kids) {
@@ -98,7 +98,7 @@ function home() {
   const nw = wrongIds().length;
   const cur = INDEX.stages.find(s => unlocked(s.n) && !G.stageDone(s)) || INDEX.stages[6];
   view(null,
-    el("figure", { class: "hero home" }, el("img", { src: "img/ui/home.webp", alt: "清晨的加利利海邊，耶穌帶著門徒和一家人沿著小路往前走的示意圖", decoding: "async" }), el("figcaption", {}, "AI 示意圖")),
+    el("figure", { class: "hero home" }, el("img", { src: "img/ui/home.webp", alt: "清晨的加利利海邊，耶穌帶著門徒和一家人沿著小路往前走的示意圖", decoding: "async" })),
     el("h1", { class: "title" }, el("span", {}, "一關一關讀，"), el("span", {}, "一關一關答。")),
     el("p", { class: "sub" }, "跟著馬太福音的故事走一遍：每關 5 題，答對 4 題就過關，答錯不扣分。"),
     el("div", { class: "hcards" },
@@ -133,7 +133,7 @@ function map() {
           done ? el("span", { class: "small titled" }, `稱號「${s.title}」`) : open ? null : el("span", { class: "small" }, "完成前一階段後開放"))];
       return open ? link(`#/s/${s.n}`, "stage", ...body) : el("div", { class: "stage locked", "aria-disabled": "true", style: `--mc:${s.color}` }, ...body);
     })),
-    link("#/", "btn ghost", "回首頁"));
+    link("#/", "btn ghost cap", "回首頁"));
 }
 
 // 階段頁（D-085：比照首頁——封面暈開、花環徽章＋明體階段名、進度；各關是紙片卡格子：段落圖小圓、手繪編號圈、關名、經文範圍、星星）
@@ -309,7 +309,7 @@ function freeResult(round) {
 async function wrongPage() {
   const ids = wrongIds();
   if (!ids.length) {
-    return view(null, el("h1", {}, "錯題本"), el("div", { class: "card" }, "目前沒有錯題。闖關或自由行答錯的題目會自動放進來。"), link("#/", "btn ghost", "回首頁"));
+    return view(null, el("h1", {}, "錯題本"), el("div", { class: "card" }, "目前沒有錯題。闖關或自由行答錯的題目會自動放進來。"), link("#/", "btn ghost cap", "回首頁"));
   }
   const all = await allStages();
   const set = new Set(ids); const groups = [];
@@ -318,13 +318,13 @@ async function wrongPage() {
     if (its.length) groups.push({ S, l, its });
   }
   let armed = false;
-  const clearBtn = el("button", { class: "btn ghost danger", type: "button", on: { click: () => {
+  const clearBtn = el("button", { class: "btn ghost danger cap", type: "button", on: { click: () => {
     if (!armed) { armed = true; clearBtn.textContent = "確定要清空錯題本？再按一次清空"; return; }
     removeWrong(ids); wrongPage();
   } } }, "清空錯題本");
   view(null, el("h1", {}, `錯題本（${ids.length} 題）`),
     el("p", { class: "sub" }, "這裡的題目只用來複習，不影響關卡星。在自由行選「錯題本」練習時答對，就會移出。"),
-    el("button", { class: "btn primary", type: "button", on: { click: () => startFree({ ...lastFree, scope: "wrong", n: Math.min(lastFree.n, 10) }) } }, "練習錯題"),
+    el("button", { class: "btn primary cap", type: "button", on: { click: () => startFree({ ...lastFree, scope: "wrong", n: Math.min(lastFree.n, 10) }) } }, "練習錯題"),
     ...groups.map(({ S, l, its }) => el("section", { class: "card wronglv" },
       el("h2", {}, `第 ${S.stage} 階段・第 ${l.n} 關・${l.title}`),
       ...its.map(w => el("div", { class: "wrongitem", "data-id": w.id },
@@ -334,7 +334,7 @@ async function wrongPage() {
         w.note ? el("p", { class: "note" }, el("b", {}, "說明"), w.note) : null,
         el("div", { class: "small rowline" }, el("span", {}, "出處：馬太福音 " + w.ref),
           el("button", { class: "linkbtn", type: "button", on: { click: () => { removeWrong([w.id]); wrongPage(); } } }, "移出錯題本")))))),
-    clearBtn, link("#/", "btn ghost", "回首頁"));
+    clearBtn, link("#/", "btn ghost cap", "回首頁"));
 }
 
 // 設定（D-067、D-068）
@@ -351,10 +351,9 @@ function settings() {
     toggle("sound", "音效", "答對、答錯、過關、得到書籤卡與徽章時的短音效。關掉後完全不出聲。"),
     el("div", { class: "card setting vol" }, el("span", {}, el("b", {}, "音量"), el("br"),
       el("span", { class: "row" }, ...[[1, "小"], [2, "中"], [3, "大"]].map(([v, t]) => el("label", { class: "btn opt-radio" + (st.vol === v ? " picked" : "") },
-        el("input", { type: "radio", name: "vol", value: v, checked: st.vol === v, on: { change: () => { const o = load("settings"); o.vol = v; save("settings", o); Snd.play("clear"); settings(); } } }), t)),
-        el("button", { class: "btn", type: "button", on: { click: () => { Snd.play("ok"); Snd.play("perfect", .5); } } }, "試聽")))),
+        el("input", { type: "radio", name: "vol", value: v, checked: st.vol === v, on: { change: () => { const o = load("settings"); o.vol = v; save("settings", o); Snd.play("clear"); settings(); } } }), t))))),  // D-094：拿掉「試聽」；點選小／中／大時本來就會播一聲
     el("h2", {}, "離線使用與安裝"), offlineCard(),
-    el("a", { class: "btn ghost", href: backTo }, "返回"));
+    el("a", { class: "btn ghost cap", href: backTo }, "返回"));
 }
 
 // 離線使用與安裝（架構提案 §8；D-079：不設下載按鈕，安裝到主畫面後自動存齊全部大圖）
@@ -363,7 +362,7 @@ const IMG_MB = "約 20 MB";
 // 安裝方式：可直接安裝 → 按鈕；iPhone → 說明；其他 → 瀏覽器選單說明；已安裝 → null
 function installPart(redraw) {
   if (!PWA.SW_ON || PWA.installed()) return null;
-  if (PWA.canPrompt()) return el("button", { class: "btn primary", type: "button", id: "installBtn", on: { click: async () => { if (await PWA.promptInstall()) track("app/install"); if (redraw) redraw(); } } }, "安裝到主畫面");
+  if (PWA.canPrompt()) return el("button", { class: "btn primary cap", type: "button", id: "installBtn", on: { click: async () => { if (await PWA.promptInstall()) track("app/install"); if (redraw) redraw(); } } }, "安裝到主畫面");
   if (PWA.isIOS()) return el("p", { class: "small", id: "installHow" }, "iPhone、iPad：請用 Safari 打開本頁，按下方「分享」按鈕（方框加向上箭頭），再選「加入主畫面」。");
   return el("p", { class: "small", id: "installHow" }, "請按瀏覽器右上角的選單（⋮），選「安裝應用程式」或「加到主畫面」。");
 }
@@ -414,7 +413,7 @@ function homeInstall() {
 
 // 安裝頁 #/install（D-082：頁首「安裝」鈕；取代 D-079 的首頁安裝卡）
 function installPage() {
-  view(null, el("h1", {}, "安裝到主畫面"), homeInstall() || el("p", { class: "small" }, "這個瀏覽器不支援安裝。"), link("#/", "btn ghost", "回首頁"));
+  view(null, el("h1", {}, "安裝到主畫面"), homeInstall() || el("p", { class: "small" }, "這個瀏覽器不支援安裝。"), link("#/", "btn ghost cap", "回首頁"));
 }
 
 // 關於（上線管理規範 v1.1 第 7 節；架構提案 §5）
@@ -424,13 +423,13 @@ function about() {
   view(null, el("h1", {}, "關於"),
     sec("這個遊戲", p("「與主同行・馬太福音」跟著馬太福音的故事，分成 7 個階段、108 關，一關一關讀經、一關一關答題。答錯不扣分，人人都能得分；適合不熟章節的弟兄姊妹、長輩、主日學，也可以由帶領者投影給小組一起玩。")),
     sec("意見回饋", p("發現錯字、說明不妥、操作問題，或有任何建議，歡迎填寫意見回饋表單（約 2 分鐘，免登入，題目皆選填）。"),
-      FEEDBACK_URL ? el("a", { class: "btn primary", id: "feedback", href: FEEDBACK_URL, target: "_blank", rel: "noopener" }, "填寫意見回饋表單") : el("p", { class: "small", id: "feedback" }, "意見回饋表單準備中。")),
+      FEEDBACK_URL ? el("a", { class: "btn primary cap", id: "feedback", href: FEEDBACK_URL, target: "_blank", rel: "noopener" }, "填寫意見回饋表單") : el("p", { class: "small", id: "feedback" }, "意見回饋表單準備中。")),
     sec("經文", p("經文採用和合本（繁體，公版），取自 scrollmapper/bible_databases（固定版本 59b18c5）。畫面上的經文一律由程式依章節從原文檔取出，不改動字句；題目引用時略去括號內的譯註。經文以引號加出處的固定樣式顯示，和題目、說明等編者文字分開。")),
     sec("題目與說明", p("關名、題目、選項、一句白話說明與答後說明由編者撰寫（以 AI 協助起草），經程式核對與兩輪獨立 AI 審核。這些文字不是權威解經，僅供參考，請以聖經原文為準。")),
     sec("插圖", p("插圖為 AI 示意圖：由 AI 繪圖工具依編者撰寫的描述繪製，再由編者對照經文檢查。只是幫助想像的示意，不代表歷史上的真實樣貌。")),
     sec("使用統計", p("本網站以 GoatCounter 做匿名使用統計：網頁開啟次數，以及闖關、自由行、帶領者模式開始與完成，得到書籤卡、徽章、證書，下載圖片、列印證書等功能被使用的次數。不使用 cookie，不記錄個人身分、分數或作答內容。離線遊玩時不會回報。")),
     sec("隱私", p("遊戲沒有帳號。進度、星星、通關次數、錯題本、收藏和設定只存在您自己的瀏覽器裡，不會上傳。換手機、換瀏覽器或清除瀏覽器資料時，這些紀錄會消失。")),
-    sec("離線使用", p("打開過一次以後，程式、題目和小圖會存在裝置上，沒有網路也能玩；大圖看過才存；把遊戲安裝到主畫面後，會自動下載全部圖片（約 20 MB），之後每一張都能離線看。"), link("#/settings", "btn", "前往設定：離線使用與安裝")),
+    sec("離線使用", p("打開過一次以後，程式、題目和小圖會存在裝置上，沒有網路也能玩；大圖看過才存；把遊戲安裝到主畫面後，會自動下載全部圖片（約 20 MB），之後每一張都能離線看。"), link("#/settings", "btn cap", "前往設定：離線使用與安裝")),
     sec("來源與授權",
       p("程式以 MIT 授權公開於 GitHub（", el("a", { href: REPO_URL, target: "_blank", rel: "noopener" }, "github.com/eflyjidu/walk-matthew"), "）；其餘各部分依下列各自的授權，詳見 repo 中的 LICENSE 檔："),
       el("ul", {},
@@ -440,7 +439,7 @@ function about() {
         el("li", {}, "音效：由程式即時合成，不使用音檔。"),
         el("li", {}, "字型：Noto Serif TC（SIL Open Font License 1.1），由 Google Fonts 載入；離線時改用裝置內建的字型。"))),
     el("p", { class: "small center" }, `版本 ${VERSION}`),
-    link("#/", "btn ghost", "回首頁"));
+    link("#/", "btn ghost cap", "回首頁"));
 }
 
 const ctx = () => ({ el, txt, scripture, hero, split, view, INDEX, stage, allStages, TYPES, TYPE_NAME, firstAnswer, giveUp });
