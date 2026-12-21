@@ -620,3 +620,10 @@ h1.title span { display: inline-block; }
 .caprow { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin: 1rem 0 .4rem; }
 .caprow .btn.cap { margin: 0; }
 html.leader .btn.cap { font-size: 1.2rem; min-height: 60px; }
+
+/* ===== BG14（D-093）：主要按鈕改淡色——不再深色實心配白字；淡主色底＋深主色字＋主色框，與白底的次要按鈕仍一眼可分 ===== */
+:root { --pbg: color-mix(in srgb, var(--accent) 30%, #FFF8EC); --pfg: color-mix(in srgb, var(--accent) 88%, #000); --pline: color-mix(in srgb, var(--accent) 62%, transparent); }
+.actrow .btn.primary, .nextbtn, .btn.cap.primary { border: 2px solid var(--pline); background: var(--pbg); color: var(--pfg);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 38%, transparent); }
+.actrow .btn.primary:active, .nextbtn:active, .btn.cap.primary:active:not(:disabled) { box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 38%, transparent); }
+.actrow .btn.primary:hover:not(:disabled), .nextbtn:hover, .btn.cap.primary:hover:not(:disabled) { filter: none; background: color-mix(in srgb, var(--accent) 38%, #FFF8EC); }
