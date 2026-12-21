@@ -98,9 +98,6 @@ export async function drawCard(lv, st) {
     g = ox.createLinearGradient(0, 0, W, 0); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.07, "rgba(0,0,0,1)"); g.addColorStop(.93, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
     ox.fillStyle = g; ox.fillRect(0, 0, W, 540);
     x.drawImage(o, 0, 0);
-    x.font = "20px system-ui, sans-serif"; x.textAlign = "right"; x.textBaseline = "top";
-    x.fillStyle = "rgba(40,30,20,.45)"; const lw = x.measureText("AI 示意圖").width + 16; x.fillRect(W - 28 - lw, 20, lw, 30);
-    x.fillStyle = "#fff"; x.fillText("AI 示意圖", W - 36, 25);
   } catch (e) { /* 圖載入失敗時只有紙底 */ }
   const m = lv.maxim; const quote = "「" + m.t + "」";
   await fontReady(quote + GAME);

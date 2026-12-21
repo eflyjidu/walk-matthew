@@ -93,6 +93,8 @@ with sync_playwright() as p:
     ok("只存在您自己的瀏覽器" in t and "AI 示意圖" in t, "關於：隱私、AI 示意圖說明")
     ok(re.search(r"版本 [0-9a-f]{12}", t) is not None, "關於：顯示版本")
     go(page, PROD, "#/"); ok(page.get_by_role("link", name="關於・意見回饋").count() >= 1, "首頁有「關於・意見回饋」")
+    ok("AI 示意圖" not in page.locator("body").inner_text(), "D-092：首頁（含頁尾、主視覺）不標「AI 示意圖」，只在關於頁說明")
+    go(page, PROD, "#/s/1"); page.wait_for_selector(".hero img"); ok(page.locator("figcaption").count() == 0, "D-092：段落圖、封面不加圖說")
     b.close()
 print("\n".join(errors))
 print("全部通過" if not fails and not errors else f"失敗 {len(fails) + len(errors)} 項")

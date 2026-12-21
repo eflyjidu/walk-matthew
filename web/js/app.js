@@ -60,9 +60,9 @@ function view(n, ...kids) {
   app.replaceChildren(...kids.filter(k => k !== null && k !== undefined)); window.scrollTo(0, 0); badge(); nav();
 }
 function applySettings() { document.documentElement.classList.toggle("noanim", !load("settings").anim); }
-// 圖片（第 3 期；D-068、D-073 A 水彩紙本）：大圖邊緣暈開到紙上、縮圖是暈開的圓；都標「AI 示意圖」（規範 v0.6 1.4）
+// 圖片（第 3 期；D-068、D-073 A 水彩紙本）：大圖邊緣暈開到紙上、縮圖是暈開的圓；「AI 示意圖」只在關於頁與 LICENSE 說明（D-092，取代規範 v0.6 1.4 的每張圖標示）
 function hero(id, alt, cls = "") {
-  return el("figure", { class: "hero " + cls }, el("img", { src: `img/full/${id}.webp`, alt, decoding: "async" }), el("figcaption", {}, "AI 示意圖"));
+  return el("figure", { class: "hero " + cls }, el("img", { src: `img/full/${id}.webp`, alt, decoding: "async" }));
 }
 // 段落圖＋內容（BF2）：桌機左邊整張 4:3 圖、右邊內容；手機圖在上（2:1，偏上裁切保住人臉）
 function split(pic, ...kids) {
@@ -98,7 +98,7 @@ function home() {
   const nw = wrongIds().length;
   const cur = INDEX.stages.find(s => unlocked(s.n) && !G.stageDone(s)) || INDEX.stages[6];
   view(null,
-    el("figure", { class: "hero home" }, el("img", { src: "img/ui/home.webp", alt: "清晨的加利利海邊，耶穌帶著門徒和一家人沿著小路往前走的示意圖", decoding: "async" }), el("figcaption", {}, "AI 示意圖")),
+    el("figure", { class: "hero home" }, el("img", { src: "img/ui/home.webp", alt: "清晨的加利利海邊，耶穌帶著門徒和一家人沿著小路往前走的示意圖", decoding: "async" })),
     el("h1", { class: "title" }, el("span", {}, "一關一關讀，"), el("span", {}, "一關一關答。")),
     el("p", { class: "sub" }, "跟著馬太福音的故事走一遍：每關 5 題，答對 4 題就過關，答錯不扣分。"),
     el("div", { class: "hcards" },
