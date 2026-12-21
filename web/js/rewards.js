@@ -157,9 +157,9 @@ export async function collectionPage(c) {
         el("b", {}, s.n in r.badges ? s.title : "？"), el("span", { class: "small" }, `第 ${s.n} 階段・${s.name}`))))),
     section("完成證書", r.cert.done ? `稱號「${FINAL_TITLE}」` : `${titles.length}／7 階段`,
       r.cert.done ? el("p", {}, `七個階段全部完成，得到稱號「${FINAL_TITLE}」。`) : el("p", { class: "small" }, `七個階段全部過關後，可以得到完成證書與稱號「${FINAL_TITLE}」，能填上名字、日期列印。`),
-      r.cert.done ? el("a", { href: "#/cert", class: "btn primary" }, "打開完成證書") : null),
+      r.cert.done ? el("a", { href: "#/cert", class: "btn primary cap" }, "打開完成證書") : null),
     section("讀經足跡", `共 ${days().length} 天`, footprint()),
-    el("a", { href: "#/", class: "btn ghost" }, "回首頁"));
+    el("a", { href: "#/", class: "btn ghost cap" }, "回首頁"));
 }
 
 // 讀經足跡：月曆，玩過的日子打一個圈；只記錄，不算連續天數
@@ -195,21 +195,21 @@ export async function cardPage(c, pid, sample = false) {
   const S = await stage(n); const lv = S.levels.find(l => l.id === "p" + pid);
   if (!lv || !lv.maxim) return collectionPage(c);
   const holder = el("div", { class: "bmbig" }, el("p", { class: "small center" }, "書籤卡產生中…"));
-  const acts = el("div", { class: "row" });
+  const acts = el("div", { class: "caprow" });
   view(n, sample ? el("p", { class: "samplenote" }, "範例：這是取得書籤卡後的樣子。第一次玩某一關就全部答對（三顆星），就會得到該關的書籤卡。") : null,
     el("p", { class: "kicker" }, `第 ${n} 階段・第 ${lv.n} 關`), el("h1", {}, `金句書籤卡・${lv.title}`), holder, acts,
     el("p", { class: "small" }, "存圖方法：手機請長按上面的圖片，選「儲存影像」或「加入照片」；電腦可在圖片上按右鍵「另存圖片」。若「下載圖片」按鈕沒有反應（例如在預覽頁面中），請改用長按或右鍵。"),
-    el("a", { href: "#/collection", class: "btn ghost" }, "回收藏"));
+    el("a", { href: "#/collection", class: "btn ghost cap" }, "回收藏"));
   const cv = await drawCard(lv, s);
   const url = cv.toDataURL("image/png");
   const name = safeName(`${GAME} 書籤卡 ${lv.id} ${lv.title}`) + ".png";
   holder.replaceChildren(el("img", { src: url, alt: `金句書籤卡：第 ${n} 階段第 ${lv.n} 關「${lv.title}」，金句出自馬太福音 ${lv.maxim.r}`, class: "bmimg", "data-w": cv.width, "data-h": cv.height }));
-  acts.append(el("a", { class: "btn primary", href: url, download: name, on: { click: () => { if (!sample) track("card/download"); } } }, "下載圖片"));
+  acts.append(el("a", { class: "btn primary cap", href: url, download: name, on: { click: () => { if (!sample) track("card/download"); } } }, "下載圖片"));
   try {
     const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
     const file = blob && new File([blob], name, { type: "image/png" });
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      acts.append(el("button", { class: "btn", type: "button", on: { click: () => navigator.share({ files: [file], title: GAME }).catch(() => {}) } }, "分享"));
+      acts.append(el("button", { class: "btn cap", type: "button", on: { click: () => navigator.share({ files: [file], title: GAME }).catch(() => {}) } }, "分享"));
     }
   } catch (e) { /* 不支援分享就只有下載 */ }
 }
@@ -252,7 +252,7 @@ export function resultRewards(c, round, r) {
     out.push(el("div", { class: "card center gotcard" },
       el("p", { class: "kick" }, "第一次就全部答對！得到一張金句書籤卡"),
       el("div", { class: "scripture" }, "「" + lv.maxim.t + "」", el("span", { class: "ref" }, "馬太福音 " + lv.maxim.r)),
-      el("a", { href: `#/card/${lv.id.slice(1)}`, class: "btn" }, "看書籤卡")));
+      el("a", { href: `#/card/${lv.id.slice(1)}`, class: "btn cap" }, "看書籤卡")));
   }
   if (G.stageDone(s)) {
     const a = awardBadge(s.n);
@@ -261,7 +261,7 @@ export function resultRewards(c, round, r) {
     if (a.badge) out.push(el("div", { class: "card center gotbadge" }, medal(s, true, "lg"),
       el("p", {}, `第 ${s.n} 階段全部過關，得到徽章和稱號「${s.title}」！`)));
     if (a.cert) out.push(el("div", { class: "card center" }, el("p", {}, `七個階段全部完成！得到完成證書與稱號「${FINAL_TITLE}」。`),
-      el("a", { href: "#/cert", class: "btn primary" }, "打開完成證書")));
+      el("a", { href: "#/cert", class: "btn primary cap" }, "打開完成證書")));
   }
   return out;
 }

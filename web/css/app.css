@@ -608,3 +608,17 @@ h1.title span { display: inline-block; }
   .split .splitmain .stagetop { margin-top: .4rem; }
   .split + .lvgrid { margin-top: 1.2rem; }
 }
+
+/* ===== BG10（D-091）：單獨一顆的按鈕不再滿版橫條，改成與「回首頁／回闖關地圖」同款的膠囊（置中、依字數寬度） ===== */
+.btn.cap { display: flex; align-items: center; justify-content: center; width: fit-content; min-width: min(100%, 15rem); max-width: 100%;
+  min-height: 52px; margin: 1.1rem auto .4rem; padding: .35rem 1.8rem; border-radius: 999px; font: 700 1.05rem/1.35 var(--serif); letter-spacing: .04em;
+  text-align: center; text-decoration: none; border: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); background: rgba(255, 252, 246, .92);
+  color: var(--accent); box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 22%, transparent); }
+.btn.cap.primary { border: 0; background: var(--accent); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 68%, #000); }
+.btn.cap.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); box-shadow: 0 4px 0 color-mix(in srgb, var(--bad) 20%, transparent); }
+.btn.cap:hover:not(:disabled) { filter: brightness(1.06); }
+.btn.cap:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+.btn.cap:disabled { opacity: .45; box-shadow: none; }
+.caprow { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin: 1rem 0 .4rem; }
+.caprow .btn.cap { margin: 0; }
+html.leader .btn.cap { font-size: 1.2rem; min-height: 60px; }
