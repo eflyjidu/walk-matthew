@@ -651,3 +651,16 @@ a.pass:hover { border-color: var(--accent); }
 #passSet .pills { gap: .35rem; }
 #passSet .pill { min-width: 0; padding: 0 .75rem; white-space: nowrap; }
 .pstars img { width: 1.05rem; height: 1.05rem; }
+
+/* ===== BG33（D-102）：「用通關免答」改成膠囊按鈕（星星＋文字＋剩餘次數圓章）；設定頁通關標題加星星、選項用數字 ===== */
+.btn.passbtn, .ldbtns .btn.passbtn { display: inline-flex; align-items: center; gap: .45rem; width: auto; min-height: 46px; margin: 1rem 0 0; padding: 0 .55rem 0 .9rem;
+  border: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 999px; background: rgba(255, 252, 246, .92);
+  color: var(--pfg); font: 700 1rem var(--serif); letter-spacing: .03em; text-decoration: none; box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 18%, transparent); cursor: pointer; }
+.btn.passbtn::before { content: ""; width: 1.25rem; height: 1.25rem; flex: none; background: url(../img/ui/star-full.webp) center / contain no-repeat; }
+.btn.passbtn:hover:not(:disabled) { border-style: solid; color: var(--pfg); background: var(--pbg); }
+.btn.passbtn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--accent) 18%, transparent); }
+.btn.passbtn:disabled { opacity: .45; box-shadow: none; cursor: default; }
+.btn.passbtn .pleft { display: inline-grid; place-items: center; min-width: 2.6rem; height: 1.8rem; padding: 0 .5rem; border-radius: 999px;
+  background: var(--pbg); color: var(--pfg); font: 700 .85rem var(--sans, system-ui); }
+.passhead { display: inline-flex; align-items: center; gap: .35rem; }
+.passhead img { width: 1.35rem; height: 1.35rem; }
