@@ -58,7 +58,7 @@ function theme(n) {
   else { root.style.removeProperty("--accent"); root.style.removeProperty("--bar"); delete root.dataset.stage; }
 }
 function view(n, ...kids) {
-  theme(n);
+  theme(n); document.documentElement.classList.remove("athome");
   app.replaceChildren(...kids.filter(k => k !== null && k !== undefined)); window.scrollTo(0, 0); badge(); nav();
 }
 function applySettings() { document.documentElement.classList.toggle("noanim", !load("settings").anim); }
@@ -90,37 +90,36 @@ function giveUp(go) {
   return box;
 }
 
-// 首頁（D-082：仿聖經學習遊戲 matthew 的版面——大標、三張並排卡片、我的旅程；配手繪素材與首頁主視覺）
 function medalDot(s, done) {
   return el("span", { class: "wmedal" + (done ? " got" : ""), style: `--mc:${s.color}` }, el("img", { src: `img/thumb/${s.cover}.webp`, alt: "", loading: "lazy", decoding: "async" }));
 }
-function hcard(href, color, title, desc, chip) {
-  return el("a", { href, class: "hcard", style: `--cc:${color}` }, el("span", { class: "rule", "aria-hidden": "true" }),
-    el("b", {}, title), el("span", { class: "desc" }, desc), el("span", { class: "chip" }, chip));
+// 首頁（D-113）：和開場同一片晨光牧場——隸書片名、主打句、羊皮色「開始闖關」，下方莎草紙上三張卡片與七個階段連成的路
+function hcard(href, pic, title, desc, chip) {
+  return el("a", { href, class: "hc" }, el("b", { class: "lishu" }, el("img", { src: `img/open/h-${pic}.webp`, alt: title })), el("p", {}, desc), el("span", { class: "chip" }, chip));
 }
 function home() {
   const nw = wrongIds().length;
   const cur = INDEX.stages.find(s => unlocked(s.n) && !G.stageDone(s)) || INDEX.stages[6];
   view(null,
-    el("figure", { class: "hero home" }, el("img", { src: "img/ui/home.webp", alt: "清晨的加利利海邊，耶穌帶著門徒和一家人沿著小路往前走的示意圖", decoding: "async" })),
-    el("h1", { class: "title" }, el("span", {}, "一關一關讀，"), el("span", {}, "一關一關答。")),
-    el("p", { class: "sub" }, "跟著馬太福音的故事走一遍：每關 5 題，答對 4 題就過關，答錯不扣分。"),
-    el("div", { class: "hcards" },
-      hcard("#/map", cur.color, "開始闖關", "七個階段依序開放，從耶穌降生一路走到復活。", `第 ${cur.n} 階段・已過關 ${G.stageCleared(cur)}／${cur.levels.length}`),
-      hcard("#/free", INDEX.stages[1].color, "自由行", "不必解鎖，任選一關、一個階段或全書。", "5／8／10 題"),
-      hcard("#/wrong", INDEX.stages[5].color, "錯題本", "看答錯過的題目，再練一次；答對就移出。", `${nw} 題`)),
-    passCount() ? el("p", { class: "small" }, `每一局有 ${passCount()} 次通關：遇到不會的題目可以免答。次數可以在「設定」裡調整。`) : null,
-    el("a", { href: "#/collection", class: "collstrip" }, el("b", {}, "收藏"),
-      el("span", {}, el("img", { src: "img/ui/star-full.webp", alt: "", width: 20, height: 20 }), `書籤卡 ${R.cardCount()}／108`),
-      el("span", {}, `徽章 ${R.badgeCount()}／7`), el("span", { class: "go" }, "打開收藏")),
-    el("section", { class: "trip" }, el("h2", {}, "我的旅程"),
-      el("div", { class: "journey" }, ...INDEX.stages.map(s => {
-        const got = G.stageCleared(s), done = G.stageDone(s);
-        return el("a", { href: unlocked(s.n) ? `#/s/${s.n}` : "#/map", style: `--mc:${s.color}` }, medalDot(s, done),
-          el("b", {}, s.name), el("span", { class: "meter", "aria-hidden": "true" }, el("span", { style: `width:${Math.round(got / s.levels.length * 100)}%;background:${s.color}` })),
-          el("span", { class: "small" }, `${got}／${s.levels.length} 關`));
-      })),
-      el("p", { class: "small" }, "花環顏色是各階段的主色；完成一個階段，徽章就點亮。進度只存在這台裝置的瀏覽器。")));
+    el("section", { class: "homehero" },
+      el("h1", { class: "title" }, el("img", { src: "img/open/title.webp", alt: "與主同行・馬太福音", width: 1072, height: 312 })),
+      el("img", { class: "htag", src: "img/open/tag.webp", alt: "跟著主的腳步，走過馬太福音。", width: 1319, height: 140 }),
+      el("a", { class: "play", href: "#/map" }, el("img", { src: "img/open/h-play.webp", alt: "開始闖關" }), el("span", {}, `第 ${cur.n} 階段・已過關 ${G.stageCleared(cur)}／${cur.levels.length}`))),
+    el("div", { class: "homebody" },
+      el("p", { class: "how" }, el("span", {}, "每關 5 題，答對 4 題就過關，"), el("span", {}, "答錯不扣分。")),
+      el("div", { class: "hcs" },
+        hcard("#/free", "free", "自由行", "不必解鎖，任選一關、一個階段或全書。", "5／8／10 題"),
+        hcard("#/wrong", "wrong", "錯題本", "答錯過的題目再練一次，答對就移出。", `${nw} 題`),
+        hcard("#/collection", "coll", "收藏", "金句書籤卡、階段徽章、完成證書。", `書籤卡 ${R.cardCount()}／108`)),
+      el("section", { class: "trip" }, el("h2", { class: "lishu" }, el("img", { src: "img/open/h-trip.webp", alt: "我的旅程" })),
+        el("ol", { class: "road" }, ...INDEX.stages.map(s => {
+          const got = G.stageCleared(s), done = G.stageDone(s), n = s.levels.length;
+          return el("li", { class: done ? "done" : s === cur ? "now" : "far" }, el("a", { href: unlocked(s.n) ? `#/s/${s.n}` : "#/map" },
+            el("img", { src: `img/thumb/${s.cover}.webp`, alt: "", loading: "lazy", decoding: "async" }), el("b", {}, s.name),
+            el("span", {}, done ? "已完成" : got ? `已過 ${got}／${n} 關` : `${n} 關`)));
+        })),
+        el("p", { class: "small" }, "進度只存在這台裝置的瀏覽器。"))));
+  document.documentElement.classList.add("athome");
 }
 
 // 闖關地圖（D-082：多欄格子，花環徽章＋手繪編號圈；已開放／未開放／已完成標示照 D-076）
@@ -436,7 +435,7 @@ async function route() {
   if (!/^#\/?settings$/.test(location.hash)) backTo = location.hash || "#/";
   try {
     if (!INDEX) { INDEX = await getJSON("data/index.json"); PWA.setImageNames(allImageNames());
-      opening(INDEX.stages.flatMap(s => s.levels.map(l => l.id)), PWA.entered); }
+      opening(INDEX.stages.map(s => s.levels.map(l => ({ id: l.id, len: l.ml }))), PWA.entered); }
     const h = location.hash.replace(/^#\/?/, "");
     let m;
     setMode({ "": "讀經闖關", map: "闖關", free: "自由行", wrong: "錯題本", leader: "帶領者模式", collection: "收藏", cert: "收藏", settings: "設定", about: "關於", install: "安裝" }[h]

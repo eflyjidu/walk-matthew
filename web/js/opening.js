@@ -1,6 +1,8 @@
 // 開場（D-106～D-111、D-112）：晨光牧場的皮包書冊 → 推近 → 翻開近景，左頁插圖＋關名、右頁金句，柔和換頁；按「進入」到首頁。
 // 本檔不含經文：書頁文字是 tools/make_open.py 由 web/data 產生的圖片（img/open/pSS-NN.webp）。
 // 要不要演由 index.html 開頭的小段程式決定（網址停在首頁才演；新版自動換新、答題中重新整理都不演），本檔看 <html class="opening">。
+import * as Music from "./music.js";
+import * as Snd from "./sound.js";
 const root = document.documentElement;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // 三套畫面：寬（電腦、橫放平板）、直（直放平板）、手機。座標是原圖像素；L、R 是左右書頁四角
@@ -12,9 +14,9 @@ const SET = {
   p: { W: 1024, H: 1536, a: "a-tall", b: "b-phone", focus: [512, 1130], box: [170, 560, 900, 1010], pw: 740, ph: 1110, k: 1,
     l: [[264, 594], [512, 612], [512, 976], [240, 968]], r: [[520, 612], [758, 594], [784, 968], [520, 976]] },
 };
-// 第一頁從這幾關挑一關，之後照馬太福音的順序往下翻（108 關都會出現）
-const FIRST = ["p01-09", "p02-01", "p03-05", "p04-10", "p05-03", "p06-15", "p07-17"];
-const T = { zoom: 6000, toB: 3600, ink: 1400, hold: 7500, both: 2200, left: 3600, right: 5200, pan: 1600 };
+const T = { zoom: 6000, toB: 3600, ink: 1400, both: 2200, left: 4200, pan: 1600 };
+// 右頁停多久：依金句字數（D-115；長輩也讀得完），near＝手機近看時（左頁已另外看過）
+const hold = (len, near) => near ? Math.min(17000, Math.max(6500, 3000 + len * 280)) : Math.min(20000, Math.max(9000, 5500 + len * 280));
 const src = n => `img/open/${n}.webp`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -28,8 +30,21 @@ function quad(w, h, [[x0, y0], [x1, y1], [x2, y2], [x3, y3]]) {
   return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`;
 }
 
-/** 演開場；ids = 108 關代號（依順序）；onEnter = 按「進入」後呼叫 */
-export function opening(ids, onEnter) {
+// 翻頁順序（D-115）：每翻一頁換一個階段（1→7 再回到 1），階段裡隨機挑還沒出現過的關，不會一直停在同一階段
+function tour(stages) {
+  const bag = stages.map(() => []), out = [];
+  return i => {
+    while (out.length <= i) {
+      const s = out.length % stages.length;
+      if (!bag[s].length) bag[s] = stages[s].slice().sort(() => Math.random() - .5);
+      out.push(bag[s].pop());
+    }
+    return out[i];
+  };
+}
+
+/** 演開場；stages = 七個階段的關 [[{ id, len 金句字數 }…]…]；onEnter = 按「進入」後呼叫 */
+export function opening(stages, onEnter) {
   const box = document.getElementById("opening");
   if (!box || !root.classList.contains("opening")) return;
   const $ = s => box.querySelector(s);
@@ -37,10 +52,10 @@ export function opening(ids, onEnter) {
   const others = [...document.body.children].filter(e => e !== box && e.tagName !== "SCRIPT");
   others.forEach(e => { e.inert = true; });
   let on = true, kind = "", set, cam = "both", opened = false, run = 0;
-  let cur = Math.max(0, ids.indexOf(FIRST[Math.floor(Math.random() * FIRST.length)]));
+  const at = tour(stages); let cur = 0;
 
   function page(side) {
-    const id = ids[cur], { pw, ph, k } = set, el = document.createElement("div");
+    const id = at(cur).id, { pw, ph, k } = set, el = document.createElement("div");
     el.className = "opg"; el.dataset.side = side; el.dataset.id = id;
     el.style.cssText = `width:${pw}px;height:${ph}px;transform:${quad(pw, ph, set[side])}`;
     const ink = document.createElement("i"); ink.style.backgroundImage = `url(${src(id)})`;
@@ -57,7 +72,7 @@ export function opening(ids, onEnter) {
     }
     el.append(ink); return el;
   }
-  const loadPage = i => Promise.all([ready(src(ids[i])), ready(`img/full/${ids[i]}.webp`)]);
+  const loadPage = i => Promise.all([ready(src(at(i).id)), ready(`img/full/${at(i).id}.webp`)]);
   function build() {
     sa.querySelector("img").src = src(set.a); sb.querySelector("img").src = src(set.b);
     sb.querySelectorAll(".opg,.osweep").forEach(e => e.remove());
@@ -108,16 +123,16 @@ export function opening(ids, onEnter) {
       await sleep(T.both); if (!ok()) return;
       await look("l");
       while (ok()) {
-        const nx = (cur + 1) % ids.length, next = loadPage(nx);
+        const nx = cur + 1, next = loadPage(nx);
         await sleep(T.left); if (!ok()) return;
         await look("r"); if (!ok()) return;
-        await sleep(T.right); await next; if (!ok()) return;
+        await sleep(hold(at(cur).len, true)); await next; if (!ok()) return;
         cur = nx; swap("l"); await look("l"); if (!ok()) return;
         swap("r");
       }
     } else while (ok()) {
-      const nx = (cur + 1) % ids.length, next = loadPage(nx);
-      await sleep(T.hold); await next; if (!ok()) return;
+      const nx = cur + 1, next = loadPage(nx);
+      await sleep(hold(at(cur).len)); await next; if (!ok()) return;
       cur = nx; sweep();
       await sleep(still ? 0 : 150); if (!ok()) return; swap("r");
       await sleep(still ? 0 : 550); if (!ok()) return; swap("l");
@@ -140,8 +155,14 @@ export function opening(ids, onEnter) {
     opened = true; sb.querySelectorAll(".opg").forEach((e, i) => setTimeout(() => e.classList.add("show"), still ? 0 : i * 500));
     loop();
   }
+  // 背景音樂（D-114）：瀏覽器規定先點一下才能出聲；設定關掉音效時不顯示這顆按鈕
+  const mb = $(".omusic"); mb.hidden = !Snd.on();
+  mb.addEventListener("click", async () => {
+    const want = mb.getAttribute("aria-pressed") !== "true"; mb.setAttribute("aria-pressed", want); mb.lastChild.textContent = want ? "音樂開" : "音樂";
+    if (want) { if (!await Music.start()) { mb.setAttribute("aria-pressed", false); mb.lastChild.textContent = "音樂"; } } else Music.stop(.8);
+  });
   function enter() {
-    if (!on) return; on = false; run++;
+    if (!on) return; on = false; run++; Music.stop(2.5);
     removeEventListener("resize", layout);
     others.forEach(e => { e.inert = false; });
     root.classList.remove("opening"); scrollTo(0, 0);

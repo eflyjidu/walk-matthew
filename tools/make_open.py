@@ -88,6 +88,15 @@ for n in ("a-wide", "a-tall", "b-wide", "b-tall", "b-phone"):
 gold("與主同行", 200, os.path.join(OUT, "title.webp"), .12)
 gold("馬太福音", 96, os.path.join(OUT, "sub.webp"), .5)
 cream("跟著主的腳步，走過馬太福音。", 88, os.path.join(OUT, "tag.webp"))
+# 首頁（D-113）：隸書標題與莎草紙底
+for k, t in dict(play="開始闖關", free="自由行", wrong="錯題本", coll="收藏", trip="我的旅程").items():
+    f = ImageFont.truetype(LI, 96); im = Image.new("RGBA", (int(f.getlength(t)) + 16, 120), (58, 34, 16, 0))
+    ImageDraw.Draw(im).text((8, 8), t, font=f, fill=(58, 34, 16, 255)); b = im.getbbox()
+    im.crop((0, b[1] - 4, im.width, b[3] + 4)).save(os.path.join(OUT, f"h-{k}.webp"), lossless=True)
+p = Image.open(os.path.join(SRC, "open-b-wide.webp")).convert("RGB").crop((800, 230, 1200, 730))      # 翻開圖的空白書頁，拉平亮度後鏡射拼接
+a = np.asarray(p).astype(float) - np.asarray(p.filter(ImageFilter.GaussianBlur(60))).astype(float)
+a = np.clip(a * .8 + np.array([243, 226, 188]), 0, 255).astype(np.uint8); a = np.concatenate([a, a[:, ::-1]], 1); a = np.concatenate([a, a[::-1]], 0)
+Image.fromarray(a).save(os.path.join(OUT, "papyrus.webp"), quality=80)
 n, small, marks = 0, [], {}
 for s in range(1, 8):
     for lv in json.load(open(os.path.join(WEB, "data", f"stage{s}.json"), encoding="utf-8"))["levels"]:

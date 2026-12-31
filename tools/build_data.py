@@ -116,7 +116,7 @@ def main(quiet=False):
             json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
         index.append(dict(n=n, name=st["name"], title=st["title"], color=st["color"], chapters=st["chapters"],
                           cover=st.get("cover"), levels=[dict(id=l["id"], n=l["n"], title=l["title"], range=l["range"],
-                                                               count=len(l["items"])) for l in lv]))
+                                                               count=len(l["items"]), ml=len(l["maxim"]["t"])) for l in lv]))
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
         json.dump(dict(game="wm", source="ChiUn 59b18c5 " + checks.EXPECT[:8], stages=index), f,
                   ensure_ascii=False, separators=(",", ":"))

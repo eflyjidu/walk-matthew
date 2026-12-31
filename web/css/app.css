@@ -671,3 +671,58 @@ a.pass:hover { border-color: var(--accent); }
 .btn.passbtn::before { width: .9rem; height: .9rem; }
 .btn.passbtn .pleft { min-width: 2rem; height: 1.35rem; padding: 0 .4rem; font-size: .72rem; }
 .btn.passbtn:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+
+/* ===== CN2（D-113）：首頁和開場統一——晨光牧場、隸書片名、羊皮色按鈕、莎草紙底（樣張 v1）===== */
+html.athome body { background: #f3e2bc url(../img/open/papyrus.webp) 0 0 / 800px; color: #3a2210; }
+html.athome main { max-width: none; padding: 0; }
+html.athome .bar { position: absolute; left: 0; right: 0; top: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding: calc(.7rem + env(safe-area-inset-top)) 1rem .5rem; }
+html.athome .brand { display: none; }
+html.athome .bar .right { width: 100%; flex-wrap: nowrap; justify-content: flex-start; }
+html.athome .mode { margin-right: auto; }
+html.athome .mode, html.athome .pass, html.athome .gear { background: rgba(255, 248, 230, .84); border-color: rgba(255, 250, 235, .9); color: #3a2210; font-family: var(--serif); font-weight: 700; }
+html.athome .mode a { color: #3a2210; } html.athome .mode a[aria-current] { background: #8a3a22; color: #fff6e1; }
+.homehero { position: relative; height: min(86vh, calc(58vw + 170px), 820px); min-height: 560px; overflow: hidden; display: flex; flex-direction: column; align-items: center; padding-top: calc(3.6rem + env(safe-area-inset-top)); }
+.homehero::before { content: ""; position: absolute; inset: 0 0 64px; background: url(../img/open/a-wide.webp) 50% 78% / cover; -webkit-mask-image: linear-gradient(#000 80%, transparent); mask-image: linear-gradient(#000 80%, transparent); }
+.homehero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(40, 22, 8, .42), rgba(40, 22, 8, 0) 45%); pointer-events: none; }
+.homehero > * { position: relative; z-index: 1; }
+.homehero img { display: block; height: auto; }
+.homehero h1.title { margin: 0; width: min(66vw, 470px); } .homehero h1.title img { width: 100%; }
+.homehero .htag { width: min(84vw, 470px); margin-top: .1rem; }
+.homehero h1.title img, .homehero .htag { filter: drop-shadow(0 2px 3px rgba(45, 22, 6, .75)) drop-shadow(0 0 14px rgba(45, 22, 6, .4)); }
+.play { margin: auto 0 1.1rem; display: grid; justify-items: center; gap: .2rem; padding: .85rem 2.6rem 1rem; border-radius: 999px; text-decoration: none; background: linear-gradient(#f9ecce, #e6cc94); border: 1px solid #fdf3da;
+  box-shadow: 0 1px 0 #fff inset, 0 -3px 0 #b98d4e inset, 0 12px 28px rgba(30, 15, 0, .45); }
+.play:hover { filter: brightness(1.05); } .play:active { transform: translateY(2px); }
+.play img { height: 38px; width: auto; } .play span { font: 700 .9rem var(--serif); color: #6e5230; }
+.play:focus-visible, .hc:focus-visible, .road a:focus-visible { outline: 3px solid #7a3b1d; outline-offset: 3px; }
+.homebody { max-width: 1080px; margin: 0 auto; padding: .4rem 1rem 1.5rem; }
+.how { text-align: center; font: 500 1.05rem/1.7 var(--serif); margin: .2rem 0 1.3rem; } .how span { display: inline-block; }
+.hcs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.hc { display: grid; gap: .35rem; align-content: start; padding: 1.1rem 1.2rem 1rem; text-decoration: none; background: rgba(255, 250, 234, .72); border: 1px solid #c9a668; border-top: 7px solid #8a3a22; border-radius: 4px; }
+.hc:hover { background: rgba(255, 252, 242, .95); }
+.lishu img { display: block; height: 30px; width: auto; }
+.hc p { margin: 0; font-size: .95rem; line-height: 1.55; text-wrap: pretty; }
+.hc .chip { font: 700 .95rem var(--serif); color: #8a3a22; background: none; border: 0; padding: 0; margin: 0; }
+html.athome .trip { margin-top: 2.4rem; text-align: center; } html.athome .trip h2 { margin: 0; } html.athome .trip h2 img { height: 36px; margin: 0 auto; }
+.road { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: relative; --d: min(104px, 9.6vw); }
+.road::before { content: ""; position: absolute; left: 7%; right: 7%; top: calc(var(--d) / 2 - 3px); border-top: 5px dotted #b98d4e; }
+.road a { position: relative; display: grid; justify-items: center; align-content: start; gap: .15rem; padding: 0 .2rem; text-decoration: none; }
+.road img { width: var(--d); height: var(--d); border-radius: 50%; border: 5px solid #f7ebcd; box-shadow: 0 0 0 2px #b98d4e, 0 5px 14px rgba(70, 40, 10, .3); object-fit: cover; }
+.road .done img { box-shadow: 0 0 0 4px #8a3a22, 0 5px 14px rgba(70, 40, 10, .3); }
+.road .now img { box-shadow: 0 0 0 5px #e0a63a, 0 0 26px 6px rgba(240, 180, 60, .65); }
+.road .far img { filter: saturate(.75); }
+.road b { font: 700 1rem/1.35 var(--serif); margin-top: .5rem; text-wrap: balance; } .road span { font-size: .85rem; color: #6e5230; }
+html.athome .trip .small, html.athome .foot { color: #6e5230; }
+@media (max-width: 1000px) { .road b { font-size: .92rem; } .road span { font-size: .8rem; } }
+@media (max-width: 760px) {
+  .road { grid-template-columns: 1fr; gap: .9rem; text-align: left; --d: 84px; }
+  .road::before { left: 39px; right: auto; top: 40px; bottom: 40px; border-top: 0; border-left: 5px dotted #b98d4e; }
+  .road a { grid-template-columns: 88px 1fr; column-gap: 1rem; align-items: center; justify-items: start; padding: 0; }
+  .road img { grid-row: 1 / 3; } .road b { align-self: end; margin: 0; font-size: 1.1rem; } .road span { align-self: start; font-size: .95rem; }
+}
+@media (max-width: 640px) {
+  .homehero { height: min(88vh, 720px); } .homehero::before { background-image: url(../img/open/a-tall.webp); background-position: 50% 88%; }
+  .hcs { grid-template-columns: 1fr; gap: .7rem; } .hc { grid-template-columns: 1fr auto; align-items: center; padding: .8rem 1rem; }
+  .hc p { grid-column: 1 / -1; grid-row: 2; } .hc .lishu img { height: 27px; }
+  html.athome .bar { padding-left: .6rem; padding-right: .6rem; } html.athome .bar .right { gap: .3rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .homehero { height: 430px; min-height: 0; } .homehero h1.title { width: 300px; } }

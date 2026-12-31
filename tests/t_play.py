@@ -67,7 +67,7 @@ with sync_playwright() as p:
         ctx.add_init_script("window.WM_NO_OPENING = true")   # 開場另由 t_open.py 測
         ctx.route(re.compile(r"https://fonts\.g"), lambda r: r.abort())   # 測試不抓網路字型
         page = ctx.new_page(); page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(BASE); page.get_by_text("開始闖關").click(); page.wait_for_selector(".stage")
+        page.goto(BASE); page.get_by_role("link", name="開始闖關").click(); page.wait_for_selector(".stage")
         # 解鎖：一開始只有第 1 階段
         if page.locator("a.stage").count() != 1 or page.locator(".stage.locked").count() != 6: fails.append(f"{w}px 初始解鎖不對")
         if page.locator(".gate.open").count() != 1 or page.locator(".gate.shut").count() != 6: fails.append(f"{w}px 地圖開放標示不對")
