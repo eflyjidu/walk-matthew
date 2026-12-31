@@ -1,0 +1,57 @@
+/* 開場（D-106～D-112）；畫面與換頁見 js/opening.js。只有 <html class="opening"> 時顯示 */
+#opening { display: none; }
+html.opening #opening, #opening.bye { display: block; }
+html.opening, html.opening body { overflow: hidden; height: 100%; }
+#opening { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #2a1d12; color: #fff6e1; font-family: var(--serif); -webkit-user-select: none; user-select: none; }
+#opening.bye { opacity: 0; pointer-events: none; transition: opacity .65s ease; }
+.oscene { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+.oscene.on { opacity: 1; }
+.ostage { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.ostage > img { display: block; width: 100%; height: 100%; }
+.opg { position: absolute; left: 0; top: 0; transform-origin: 0 0; mix-blend-mode: multiply; opacity: 0; transition: opacity 1s ease; }
+.opg.show { opacity: 1; }
+.opg i { position: absolute; background-repeat: no-repeat; background-position: 0 0; }
+.opg img { position: absolute; display: block; object-fit: cover;
+  -webkit-mask: linear-gradient(90deg, transparent 1%, #000 9%, #000 91%, transparent 99%), linear-gradient(transparent 1%, #000 11%, #000 89%, transparent 99%);
+  -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent 1%, #000 9%, #000 91%, transparent 99%), linear-gradient(transparent 1%, #000 11%, #000 89%, transparent 99%); mask-composite: intersect; }
+.osweep { position: absolute; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); }
+.osweep i { position: absolute; top: 0; bottom: 0; left: 100%; width: 45%; background: linear-gradient(90deg, rgba(255,240,205,0), rgba(255,240,205,.42) 40%, rgba(255,236,190,.5) 50%, rgba(90,55,20,.16) 62%, rgba(90,55,20,0)); }
+.orays { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2s ease;
+  background: conic-gradient(from 118deg at -6% -10%, transparent 0deg, rgba(255,214,140,.22) 6deg, transparent 12deg, rgba(255,220,150,.16) 19deg, transparent 26deg, rgba(255,210,130,.2) 33deg, transparent 41deg); }
+.go .orays { opacity: 1; animation: oshimmer 9s ease-in-out infinite; }
+.bphase .orays { opacity: .5; animation: none; }
+@keyframes oshimmer { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.oshade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(40,22,8,.42), rgba(40,22,8,0) 26%, rgba(40,22,8,0) 64%, rgba(30,16,6,.62)); }
+#opening header { position: absolute; left: 0; right: 0; top: 0; display: grid; justify-items: center; padding-top: calc(clamp(16px, 4.5vh, 48px) + env(safe-area-inset-top)); pointer-events: none;
+  opacity: 0; transform: translateY(-6px); transform-origin: 50% 0; transition: opacity 1.4s ease .3s, transform 1.4s ease .3s; }
+#opening.go header { opacity: 1; transform: none; }
+#opening.bphase header { transform: translateY(var(--bty, 0px)) scale(.6); transition: opacity 1.4s ease, transform 1.6s ease; }
+#opening header img { display: block; height: auto; filter: drop-shadow(0 2px 3px rgba(45,22,6,.75)) drop-shadow(0 0 14px rgba(45,22,6,.45)); }
+.ot1 { width: min(80vw, 540px); aspect-ratio: 1080 / 312; }
+.ot2 { width: min(40vw, 250px); margin-top: clamp(2px, 1vh, 10px); transition: opacity 1s ease; }
+.bphase .ot2 { opacity: 0; }
+#opening footer { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: center; padding: 0 16px calc(clamp(16px, 3.5vh, 36px) + env(safe-area-inset-bottom)); }
+#opening footer > * { transition: opacity 1.4s ease .8s; }
+#opening:not(.go) footer > :not(.ogo) { opacity: 0; }
+.otag { display: block; width: min(86vw, 520px); height: auto; aspect-ratio: 1320 / 140; margin-bottom: clamp(8px, 1.6vh, 16px); }
+.ogo { font: 700 clamp(20px, 2.6vh, 24px)/1 var(--serif); letter-spacing: .45em; padding: .72em 1.5em .72em 1.95em; min-height: 56px; min-width: min(250px, 76vw); cursor: pointer;
+  color: #3a2210; background: linear-gradient(#f7e8c6, #e3c88f); border: 1px solid #f9edd0; border-radius: 999px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 -3px 0 #b98d4e inset, 0 10px 26px rgba(20,10,0,.5); }
+.ogo:hover { filter: brightness(1.05); }
+.ogo:active { transform: translateY(2px); }
+.ogo:focus-visible { outline: 3px solid #fff1c4; outline-offset: 4px; }
+#opening small { margin-top: .9em; font-size: clamp(13px, 1.8vh, 15px); color: #f3e2bf; letter-spacing: .12em; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+.omusic { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); display: inline-flex; align-items: center; gap: .35em; min-height: 44px; padding: 0 1em;
+  font: 700 16px/1 var(--serif); color: #fff6e1; background: rgba(50, 28, 12, .42); border: 1px solid rgba(255, 240, 210, .55); border-radius: 999px; cursor: pointer; }
+.omusic[hidden] { display: none; }
+.omusic i { font-style: normal; font-size: 1.15em; }
+.omusic[aria-pressed=true] { color: #3a2210; background: rgba(247, 232, 198, .92); }
+.omusic:focus-visible { outline: 3px solid #fff1c4; outline-offset: 3px; }
+/* 橫放的手機（很矮）：書占滿畫面，「進入」放右下角，翻開後片名與主打句收起 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .ot1 { width: min(44vw, 320px); } #opening .ot2, #opening small { display: none; } .otag { width: 330px; margin-bottom: 6px; }
+  #opening.bphase header, #opening.bphase .otag { opacity: 0; }
+  #opening footer { justify-items: end; padding-right: calc(14px + env(safe-area-inset-right)); padding-bottom: 14px; }
+  .ogo { min-width: 0; min-height: 48px; font-size: 18px; letter-spacing: .2em; padding: .6em .9em .6em 1.1em; }
+}
+@media (prefers-reduced-motion: reduce) { #opening *, #opening { animation: none !important; } .oscene { transition: opacity .35s ease; } #opening header, #opening.bphase header { transition: none; } }
