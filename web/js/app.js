@@ -61,6 +61,8 @@ function view(n, ...kids) {
   theme(n); document.documentElement.classList.remove("athome");
   app.replaceChildren(...kids.filter(k => k !== null && k !== undefined)); window.scrollTo(0, 0); badge(); nav();
 }
+// 結算等短頁：整頁內容放在一張紙片上（D-120）
+function viewSheet(n, ...kids) { view(n, el("div", { class: "sheet" }, ...kids.filter(k => k !== null && k !== undefined))); }
 function applySettings() { document.documentElement.classList.toggle("noanim", !load("settings").anim); }
 // 圖片（第 3 期；D-068、D-073 A 水彩紙本）：大圖邊緣暈開到紙上、縮圖是暈開的圓；「AI 示意圖」只在關於頁與 LICENSE 說明（D-092，取代規範 v0.6 1.4 的每張圖標示）
 function hero(id, alt, cls = "") {
@@ -94,8 +96,9 @@ function medalDot(s, done) {
   return el("span", { class: "wmedal" + (done ? " got" : ""), style: `--mc:${s.color}` }, el("img", { src: `img/thumb/${s.cover}.webp`, alt: "", loading: "lazy", decoding: "async" }));
 }
 // 首頁（D-113）：和開場同一片晨光牧場——隸書片名、主打句；下方莎草紙上四張一樣大的卡片（闖關、自由行、錯題本、收藏；D-116 拿掉「開始闖關」大按鈕）與七個階段連成的路
-function hcard(href, pic, title, desc, chip) {
-  return el("a", { href, class: "hc" }, el("b", { class: "lishu" }, el("img", { src: `img/open/h-${pic}.webp`, alt: title })), el("p", {}, desc), el("span", { class: "chip" }, chip));
+function hcard(href, pic, img, title, desc, chip) {
+  return el("a", { href, class: "hc" }, el("img", { class: "hpic", src: `img/thumb/${img}.webp`, alt: "", decoding: "async" }),
+    el("b", { class: "lishu" }, el("img", { src: `img/open/h-${pic}.webp`, alt: title })), el("p", {}, desc), el("span", { class: "chip" }, chip));
 }
 function home() {
   const nw = wrongIds().length;
@@ -107,10 +110,10 @@ function home() {
     el("div", { class: "homebody" },
       el("p", { class: "how" }, el("span", {}, "每關 5 題，答對 4 題就過關，"), el("span", {}, "答錯不扣分。")),
       el("div", { class: "hcs" },
-        hcard("#/map", "play", "闖關", "七個階段依序開放，從降生走到復活。", `第 ${cur.n} 階段・${G.stageCleared(cur)}／${cur.levels.length}`),
-        hcard("#/free", "free", "自由行", "不必解鎖，任選一關、一個階段或全書。", "5／8／10 題"),
-        hcard("#/wrong", "wrong", "錯題本", "答錯過的題目再練一次，答對就移出。", `${nw} 題`),
-        hcard("#/collection", "coll", "收藏", "金句書籤卡、階段徽章、完成證書。", `書籤卡 ${R.cardCount()}／108`)),
+        hcard("#/map", "play", "p01-09", "闖關", "照順序一關一關玩", `第 ${cur.n} 階段・${G.stageCleared(cur)}／${cur.levels.length}`),
+        hcard("#/free", "free", "cover-6", "自由行", "不必解鎖，隨意選", "5／8／10 題"),
+        hcard("#/wrong", "wrong", "p02-01", "錯題本", "答錯的，再練一次", `${nw} 題`),
+        hcard("#/collection", "coll", "p04-11", "收藏", "書籤卡和證書", `書籤卡 ${R.cardCount()}／108`)),
       el("section", { class: "trip" }, el("h2", { class: "lishu" }, el("img", { src: "img/open/h-trip.webp", alt: "我的旅程" })),
         el("ol", { class: "road" }, ...INDEX.stages.map(s => {
           const got = G.stageCleared(s), done = G.stageDone(s), n = s.levels.length;
@@ -241,7 +244,7 @@ function result(round) {
   const lv = round.level; const s = INDEX.stages[round.stageN - 1];
   const done = G.stageDone(s);
   const nextOpen = done && s.n < 7 && unlocked(s.n + 1);
-  view(s.n, el("div", { class: "resulthead" }, r.passed ? burst() : null, el("h1", { class: "center" }, r.passed ? "過關！" : "再試一次")),
+  viewSheet(s.n, el("div", { class: "resulthead" }, r.passed ? burst() : null, el("h1", { class: "center" }, r.passed ? "過關！" : "再試一次")),
     el("div", { class: "seal" }, dot(lv.id, lvAlt(s.n, lv), "lg")),
     el("div", { class: "big" + (r.passed ? " rise" : "") }, stars(r.stars)),
     el("p", { class: "center" }, `答對 ${r.correct} / ${r.n} 題`, round.usedPass ? "（含通關）" : ""),
@@ -298,7 +301,7 @@ async function startFree(f) {
 function freeResult(round) {
   livePass = null;
   const r = G.finishFree(round); R.markToday(); track("finish/free-" + round.opt.scope); Snd.play(r.perfect ? "perfect" : "clear");
-  view(round.opt.stage, el("div", { class: "resulthead" }, r.perfect ? burst() : null, el("h1", { class: "center" }, r.perfect ? "全部答對！" : "完成")),
+  viewSheet(round.opt.stage, el("div", { class: "resulthead" }, r.perfect ? burst() : null, el("h1", { class: "center" }, r.perfect ? "全部答對！" : "完成")),
     el("p", { class: "center big2" + (r.perfect ? " rise" : "") }, `答對 ${r.correct} / ${r.n} 題`),
     el("p", { class: "center small" }, `自由行・${round.opt.label}`, round.usedPass ? "（含通關）" : ""),
     r.added ? el("p", { class: "center small" }, `答錯的 ${r.added} 題已放進錯題本。`) : null,
@@ -420,7 +423,7 @@ function about() {
         el("li", {}, "經文：和合本，公版（Public Domain）；原文檔取自 scrollmapper/bible_databases（MIT 授權）。"),
         el("li", {}, "題目、說明與關名：CC BY 4.0（引用請註明出處「與主同行・馬太福音」）。"),
         el("li", {}, "插圖：AI 示意圖，CC BY 4.0。"),
-        el("li", {}, "音效：由程式即時合成，不使用音檔。"),
+        el("li", {}, "音效與開場音樂：由程式合成，樂曲為自編。"),
         el("li", {}, "字型：Noto Serif TC（SIL Open Font License 1.1），由 Google Fonts 載入；離線時改用裝置內建的字型。"),
         el("li", {}, "開場畫面的隸書字：教育部隸書（中華民國教育部，創用 CC 姓名標示-禁止改作 3.0 臺灣），只用來把字畫成圖片。"))),
     el("p", { class: "small center" }, `版本 ${VERSION}`),

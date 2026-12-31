@@ -7,7 +7,7 @@ import hashlib, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
 GEN = {"sw.js", "js/version.js"}
-SHELL_DIRS = ("css", "js", "data", "img/thumb", "img/ui", "img/open", "icons")
+SHELL_DIRS = ("css", "js", "data", "img/thumb", "img/ui", "img/open", "audio", "icons")
 SHELL_FILES = ("index.html", "manifest.webmanifest")
 
 def files(sub):

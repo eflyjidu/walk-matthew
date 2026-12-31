@@ -6,7 +6,8 @@
 一、程式碼 — MIT License
 ------------------------
 範圍：tools/、tests/、web/ 中的程式（.py、.js、.html、.css、sw.js、manifest.webmanifest），
-包括 web/js/sound.js 以程式即時合成的音效（不使用音檔）。
+包括 web/js/sound.js 以程式即時合成的音效，以及 tools/make_music.py 合成的開場音樂
+（web/audio/opening.mp3，自編曲，未使用任何錄音或音色檔）。
 
 MIT License
 

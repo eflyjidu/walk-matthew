@@ -13,7 +13,7 @@
 - `web/`：網站（`index.html`、`css/`、`js/`，每種題型一個模組在 `js/types/`；獎勵與收藏在 `js/rewards.js`；網站設定與匿名統計在 `js/site.js`；離線與安裝在 `js/pwa.js`）
 - `tools/make_ui.py`：手繪介面素材、首頁主視覺、證書底圖（ChatGPT 原檔，不進 repo）→ `web/img/ui/`（紙紋、星星、勾叉、編號圈／分隔線／花環 mask）
 - `tools/build_web.py`：算網頁檔案雜湊，產生 `web/sw.js`（Service Worker；範本 `tools/sw.template.js`）與 `web/js/version.js`；`tools/make_icons.py`：App 圖示
-- `tests/`：`t_data.py`（資料、D-002 經文檢查）、`t_site.py`（網站分開、統計設定、manifest、sw 是否最新）、`t_stats.py`（匿名統計與關於頁）、`t_offline.py`（離線、快取與存檔隔離）、`t_play.py`（Playwright 畫面測試）
+- `tests/`：`t_data.py`（資料、D-002 經文檢查）、`t_site.py`（網站分開、統計設定、manifest、sw 是否最新）、`t_stats.py`（匿名統計與關於頁）、`t_offline.py`（離線、快取與存檔隔離）、`t_play.py`（Playwright 畫面測試）、`t_open.py`（開場）、`t_style.py`（全站格式一致：標題、按鈕、卡片、對比、溢出）
 
 ## 建置與測試
 ```
