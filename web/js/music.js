@@ -2,7 +2,7 @@
 // 按了音樂鈕才開始（瀏覽器規定）；按「進入」後淡出。
 import { load } from "./store.js";
 const LEN = 44.64;                                   // 一段的長度（秒）；尾音已疊回開頭，從這裡接回去聽不出接縫
-const VOL = { 1: .35, 2: .7, 3: 1.2 };
+const VOL = { 1: .18, 2: .35, 3: .6 };               // D-122：比第九次部署小一半（約 -6 dB）
 let ac = null, out = null, src = null, buf = null, on = false;
 export const playing = () => on;
 export async function start() {
