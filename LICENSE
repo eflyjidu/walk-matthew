@@ -75,7 +75,7 @@ SOFTWARE.
 
 四、插圖 — AI 示意圖，CC BY 4.0
 -------------------------------
-範圍：web/img/ 的 7 張階段封面與 108 張段落圖，以及由第 1 階段封面製成的 web/icons/ 圖示。
+範圍：web/img/ 的 7 張階段封面與 108 張段落圖、開場背景 5 張（web/img/open/），以及由第 1 階段封面製成的 web/icons/ 圖示。
 來源：由 AI 繪圖工具依編者撰寫的提示詞繪製，再由編者對照經文檢查；原始 PNG 不在本 repo。
 授權：在編者可主張權利的範圍內，以 CC BY 4.0 提供（標示方式同第三部分）。
 說明：示意圖，只為幫助想像，不代表歷史上的真實樣貌。
@@ -84,3 +84,7 @@ SOFTWARE.
 -------------------------------------
 網頁使用 Noto Serif TC，由 Google Fonts 載入；本 repo 不含字型檔。
 授權全文：https://openfontlicense.org/open-font-license-official-text/
+
+開場畫面的片名、主打句與書頁文字（web/img/open/）使用「教育部隸書」（中華民國教育部，
+創用 CC 姓名標示-禁止改作 3.0 臺灣）與思源宋體（Noto Serif CJK TC，SIL OFL 1.1，隸書缺字時），
+由程式畫成圖片；字型檔未經修改，也不收錄在本 repo。

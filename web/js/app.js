@@ -20,6 +20,7 @@ import { track, FEEDBACK_URL, REPO_URL } from "./site.js";
 import * as PWA from "./pwa.js";
 import { VERSION } from "./version.js";
 import * as U from "./ui.js";
+import { opening } from "./opening.js";
 
 const TYPES = { story_pick, order, cloze, maxim, number, who_said, who_to, said_what, word, match };
 const TYPE_NAME = { "1": "故事四選一", "2": "哪個先記載", "3": "挖空選詞", "4": "排順序", "5": "金句接龍", "6": "數字題",
@@ -421,7 +422,8 @@ function about() {
         el("li", {}, "題目、說明與關名：CC BY 4.0（引用請註明出處「與主同行・馬太福音」）。"),
         el("li", {}, "插圖：AI 示意圖，CC BY 4.0。"),
         el("li", {}, "音效：由程式即時合成，不使用音檔。"),
-        el("li", {}, "字型：Noto Serif TC（SIL Open Font License 1.1），由 Google Fonts 載入；離線時改用裝置內建的字型。"))),
+        el("li", {}, "字型：Noto Serif TC（SIL Open Font License 1.1），由 Google Fonts 載入；離線時改用裝置內建的字型。"),
+        el("li", {}, "開場畫面的隸書字：教育部隸書（中華民國教育部，創用 CC 姓名標示-禁止改作 3.0 臺灣），只用來把字畫成圖片。"))),
     el("p", { class: "small center" }, `版本 ${VERSION}`),
     link("#/", "btn ghost cap", "回首頁"));
 }
@@ -433,7 +435,8 @@ async function route() {
   stopTimer(); document.documentElement.classList.remove("leader");
   if (!/^#\/?settings$/.test(location.hash)) backTo = location.hash || "#/";
   try {
-    if (!INDEX) { INDEX = await getJSON("data/index.json"); PWA.setImageNames(allImageNames()); }
+    if (!INDEX) { INDEX = await getJSON("data/index.json"); PWA.setImageNames(allImageNames());
+      opening(INDEX.stages.flatMap(s => s.levels.map(l => l.id)), PWA.entered); }
     const h = location.hash.replace(/^#\/?/, "");
     let m;
     setMode({ "": "讀經闖關", map: "闖關", free: "自由行", wrong: "錯題本", leader: "帶領者模式", collection: "收藏", cert: "收藏", settings: "設定", about: "關於", install: "安裝" }[h]
@@ -454,6 +457,7 @@ async function route() {
     if ((m = h.match(/^p\/(\d\d-\d\d)$/))) return levelPage(m[1]);
     return home();
   } catch (e) {
+    document.documentElement.classList.remove("opening");   // 載入失敗時不要卡在開場
     view(null, el("div", { class: "card" }, "載入失敗，請重新整理頁面。", el("div", { class: "small" }, String(e))));
   }
 }

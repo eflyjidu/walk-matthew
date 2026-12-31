@@ -15,8 +15,23 @@
 <meta name="apple-mobile-web-app-title" content="與主同行">
 <meta name="description" content="跟著馬太福音的故事，一關一關讀、一關一關答。">
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/opening.css">
+<script>
+// 開場（D-110）：每次打開停在首頁時先演；新版自動換新（wm-updated）、答題或其他頁重新整理時不演
+(function () {
+  var up = null; try { up = localStorage.getItem("wm-updated"); } catch (e) { /* 略過 */ }
+  if (/^(#\/?)?$/.test(location.hash) && !up && !window.WM_NO_OPENING) document.documentElement.classList.add("opening");
+})();
+</script>
 </head>
 <body>
+<div id="opening" role="dialog" aria-modal="true" aria-label="開場：與主同行・馬太福音">
+  <div class="oscene oa" aria-hidden="true"><div class="ostage"><img alt=""></div></div>
+  <div class="oscene ob" aria-hidden="true"><div class="ostage"><img alt=""></div></div>
+  <div class="orays"></div><div class="oshade"></div>
+  <header><img class="ot1" src="img/open/title.webp" alt="與主同行"><img class="ot2" src="img/open/sub.webp" alt="馬太福音"></header>
+  <footer><img class="otag" src="img/open/tag.webp" alt="跟著主的腳步，走過馬太福音。"><button class="ogo" type="button">進入</button><small>免費・免登入・手機、平板、電腦都能玩</small></footer>
+</div>
 <header class="bar">
   <a class="brand" href="#/">與主同行・<span>馬太福音</span><small>讀經闖關</small></a>
   <nav class="right" aria-label="主選單">

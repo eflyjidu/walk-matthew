@@ -28,6 +28,7 @@ with sync_playwright() as p:
     # 1. 本機
     base = serve(WEB)
     ctx = b.new_context(service_workers="block")
+    ctx.add_init_script("window.WM_NO_OPENING = true")   # 開場另由 t_open.py 測
     ext = []
     ctx.route(re.compile(r"https://fonts\.g"), lambda r: r.abort())
     ctx.on("request", lambda r: ext.append(r.url) if not r.url.startswith(base) and not r.url.startswith("data:") and "fonts.g" not in r.url else None)
@@ -40,6 +41,7 @@ with sync_playwright() as p:
 
     # 2. 正式網址（攔截）
     ctx = b.new_context(service_workers="block", accept_downloads=True)
+    ctx.add_init_script("window.WM_NO_OPENING = true")   # 開場另由 t_open.py 測
     sent = []
     ctx.route(re.compile(r"https://fonts\.g"), lambda r: r.abort())
     ctx.route(PROD + "**", local_file)

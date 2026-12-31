@@ -42,4 +42,10 @@ _P = {p["id"]: p["maxim"] for p in json.load(open(os.path.join(ROOT, "content", 
 _L = [l for n in range(1, 8) for l in json.load(open(os.path.join(ROOT, "web", "data", f"stage{n}.json"), encoding="utf-8"))["levels"]]
 _bad = [l["id"] for l in _L if not l.get("maxim") or l["maxim"]["t"] != checks.maxim_text(_V, _P[l["id"]]) or l["maxim"]["r"] != f'{_P[l["id"]][0]}:{_P[l["id"]][1]}']
 ok(len(_L) == 108 and not _bad, "金句 108 句與原文檔取出結果相同" + (f"（不符 {_bad[:5]}）" if _bad else ""))
+# 開場書頁（D-106～D-112）：108 張都在，且是用目前的關名、金句、出處產生的
+import hashlib
+_M = json.load(open(os.path.join(ROOT, "content", "open_pages.json"), encoding="utf-8"))
+_O = os.path.join(ROOT, "web", "img", "open")
+_bad = [l["id"] for l in _L if not os.path.exists(os.path.join(_O, l["id"] + ".webp")) or _M.get(l["id"]) != hashlib.sha1("|".join((l["title"], l["maxim"]["t"], l["maxim"]["r"])).encode()).hexdigest()[:12]]
+ok(not _bad and all(os.path.exists(os.path.join(_O, n + ".webp")) for n in ("a-wide", "a-tall", "b-wide", "b-tall", "b-phone", "title", "sub", "tag")), "開場書頁 108 張與目前金句、關名一致，背景與片名齊全" + (f"（不符 {_bad[:5]}）" if _bad else ""))
 sys.exit(1 if fails else 0)

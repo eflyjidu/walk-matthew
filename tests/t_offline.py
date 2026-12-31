@@ -33,6 +33,7 @@ def img_ok(page, sel): return page.evaluate(f"(() => {{ const i = document.query
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 375, "height": 740})
+    ctx.add_init_script("window.WM_NO_OPENING = true")   # 開場另由 t_open.py 測
     ctx.route(re.compile(r"https://fonts\.g"), lambda r: r.abort())
     page = ctx.new_page(); page.on("pageerror", lambda e: errors.append(str(e)))
     # 同網域其他遊戲的存檔與快取（模擬）
@@ -130,6 +131,7 @@ with sync_playwright() as p:
     ok(all(s == 200 for s in st), "manifest：圖示都取得到")
     # 7. D-079：以已安裝的 App 開啟（新裝置、iPhone 主畫面）→ 開啟時自動存齊全部大圖
     ctx2 = b.new_context(viewport={"width": 375, "height": 740})
+    ctx2.add_init_script("window.WM_NO_OPENING = true")   # 開場另由 t_open.py 測
     ctx2.route(re.compile(r"https://fonts\.g"), lambda r: r.abort())
     ctx2.add_init_script("Object.defineProperty(navigator, 'standalone', { get: () => true })")
     p2 = ctx2.new_page(); p2.on("pageerror", lambda e: errors.append(str(e)))

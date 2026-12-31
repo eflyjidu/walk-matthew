@@ -18,13 +18,16 @@ export function init() {
   // 正在答題時不打斷，等回到首頁、地圖、設定等畫面再重新載入。
   const had = !!navigator.serviceWorker.controller;
   let want = false, done = false;
-  const calm = () => /^(#\/?)?(map|settings|about|collection|wrong|s\/\d)?$/.test(location.hash);
+  const calm = () => !document.documentElement.classList.contains("opening") && /^(#\/?)?(map|settings|about|collection|wrong|s\/\d)?$/.test(location.hash);
   // D-095：換新後顯示一次「已更新到新版」（重新載入前記號，載入後讀到就提示並清除）
   const reload = () => { if (done) return; done = true; try { localStorage.setItem("wm-updated", "1"); } catch (e) { /* 略過 */ } location.reload(); };
   try { if (localStorage.getItem("wm-updated")) { localStorage.removeItem("wm-updated"); updatedToast(); } } catch (e) { /* 略過 */ }
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (!had) return; want = true; if (calm()) reload(); });
   window.addEventListener("hashchange", () => { if (want && calm()) reload(); });
+  onEntered = () => { if (want && calm()) reload(); };   // 開場進行中不打斷，按「進入」後才換新
 }
+let onEntered = null;
+export function entered() { if (onEntered) onEntered(); }
 
 // 「已更新到新版」小提示（D-095）：畫面上方，約 4 秒後淡出；點一下也會關掉
 function updatedToast() {
