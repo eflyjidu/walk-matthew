@@ -89,7 +89,7 @@ gold("與主同行", 200, os.path.join(OUT, "title.webp"), .12)
 gold("馬太福音", 96, os.path.join(OUT, "sub.webp"), .5)
 cream("跟著主的腳步，走過馬太福音。", 88, os.path.join(OUT, "tag.webp"))
 # 首頁（D-113）：隸書標題與莎草紙底
-for k, t in dict(play="開始闖關", free="自由行", wrong="錯題本", coll="收藏", trip="我的旅程").items():
+for k, t in dict(play="闖關", free="自由行", wrong="錯題本", coll="收藏", trip="我的旅程").items():
     f = ImageFont.truetype(LI, 96); im = Image.new("RGBA", (int(f.getlength(t)) + 16, 120), (58, 34, 16, 0))
     ImageDraw.Draw(im).text((8, 8), t, font=f, fill=(58, 34, 16, 255)); b = im.getbbox()
     im.crop((0, b[1] - 4, im.width, b[3] + 4)).save(os.path.join(OUT, f"h-{k}.webp"), lossless=True)

@@ -58,7 +58,7 @@ with sync_playwright() as p:
     ctx.set_offline(True)
     page.goto(BASE); page.reload(); page.wait_for_selector("h1.title")
     ok(page.locator("h1.title img").get_attribute("alt") == "與主同行・馬太福音" and img_ok(page, "h1.title img"), "離線：重新開啟首頁")
-    ok(page.evaluate("fetch('img/open/a-tall.webp').then(r => r.status)") == 200 and img_ok(page, ".play img"), "離線：首頁牧場背景與按鈕顯示")
+    ok(page.evaluate("fetch('img/open/a-tall.webp').then(r => r.status)") == 200 and img_ok(page, ".hc img"), "離線：首頁牧場背景與按鈕顯示")
     ok(page.evaluate("Promise.all(['img/ui/paper.webp','img/ui/ring.png','img/ui/wreath.png','img/ui/cert-bg.webp'].map(u => fetch(u).then(r => r.status)))") == [200] * 4, "離線：手繪素材可取得")
     page.locator(".road img").first.scroll_into_view_if_needed(); page.wait_for_function("document.querySelector('.road img').complete")
     ok(img_ok(page, ".road img"), "離線：首頁縮圖顯示")

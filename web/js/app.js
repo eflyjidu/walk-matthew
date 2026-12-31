@@ -93,7 +93,7 @@ function giveUp(go) {
 function medalDot(s, done) {
   return el("span", { class: "wmedal" + (done ? " got" : ""), style: `--mc:${s.color}` }, el("img", { src: `img/thumb/${s.cover}.webp`, alt: "", loading: "lazy", decoding: "async" }));
 }
-// 首頁（D-113）：和開場同一片晨光牧場——隸書片名、主打句、羊皮色「開始闖關」，下方莎草紙上三張卡片與七個階段連成的路
+// 首頁（D-113）：和開場同一片晨光牧場——隸書片名、主打句；下方莎草紙上四張一樣大的卡片（闖關、自由行、錯題本、收藏；D-116 拿掉「開始闖關」大按鈕）與七個階段連成的路
 function hcard(href, pic, title, desc, chip) {
   return el("a", { href, class: "hc" }, el("b", { class: "lishu" }, el("img", { src: `img/open/h-${pic}.webp`, alt: title })), el("p", {}, desc), el("span", { class: "chip" }, chip));
 }
@@ -103,11 +103,11 @@ function home() {
   view(null,
     el("section", { class: "homehero" },
       el("h1", { class: "title" }, el("img", { src: "img/open/title.webp", alt: "與主同行・馬太福音", width: 1072, height: 312 })),
-      el("img", { class: "htag", src: "img/open/tag.webp", alt: "跟著主的腳步，走過馬太福音。", width: 1319, height: 140 }),
-      el("a", { class: "play", href: "#/map" }, el("img", { src: "img/open/h-play.webp", alt: "開始闖關" }), el("span", {}, `第 ${cur.n} 階段・已過關 ${G.stageCleared(cur)}／${cur.levels.length}`))),
+      el("img", { class: "htag", src: "img/open/tag.webp", alt: "跟著主的腳步，走過馬太福音。", width: 1319, height: 140 })),
     el("div", { class: "homebody" },
       el("p", { class: "how" }, el("span", {}, "每關 5 題，答對 4 題就過關，"), el("span", {}, "答錯不扣分。")),
       el("div", { class: "hcs" },
+        hcard("#/map", "play", "闖關", "七個階段依序開放，從降生走到復活。", `第 ${cur.n} 階段・${G.stageCleared(cur)}／${cur.levels.length}`),
         hcard("#/free", "free", "自由行", "不必解鎖，任選一關、一個階段或全書。", "5／8／10 題"),
         hcard("#/wrong", "wrong", "錯題本", "答錯過的題目再練一次，答對就移出。", `${nw} 題`),
         hcard("#/collection", "coll", "收藏", "金句書籤卡、階段徽章、完成證書。", `書籤卡 ${R.cardCount()}／108`)),

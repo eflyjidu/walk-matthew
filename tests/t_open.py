@@ -36,7 +36,7 @@ with sync_playwright() as p:
         ok(True, f"{w}×{h}：下一頁換到第 2 階段（D-115）")
         g.locator(".ogo").click(); g.wait_for_selector("#opening", state="detached")
         ok(not g.evaluate(ON) and g.locator("h1.title").is_visible() and not g.evaluate("document.querySelector('main').inert"), f"{w}×{h}：按「進入」到首頁")
-        g.locator('a.play').click(); g.wait_for_selector(".stagegrid")
+        g.locator('a.hc[href="#/map"]').click(); g.wait_for_selector(".stagegrid")
         c.close()
     # 進入隨時可按
     c = ctx(390, 844, service_workers="block"); g = tab(c); g.goto(BASE); g.locator(".ogo").click(timeout=3000); g.wait_for_selector("#opening", state="detached")
